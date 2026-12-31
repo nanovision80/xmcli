@@ -86,7 +86,7 @@ impl Pacer {
     /// Throughput medido do terminal, em bytes por segundo, se já houve medida.
     pub fn throughput(&self) -> Option<f64> {
         let (bytes, seconds) = self.average?;
-        (seconds > 0.0).then(|| bytes / seconds)
+        (seconds > 0.0).then_some(bytes / seconds)
     }
 
     fn measure(&mut self, bytes: f64, seconds: f64) {
