@@ -27,6 +27,13 @@ pub const LABEL_Y: u16 = 1;
 /// Colunas entre um botão e o seguinte.
 pub const BUTTON_GAP: u16 = 1;
 
+/// Largura da fileira inteira.
+pub const ROW_WIDTH: u16 = {
+    // São cinco botões.
+    let count = BUTTONS.len() as u16;
+    count * BUTTON_WIDTH + (count - 1) * BUTTON_GAP
+};
+
 /// Luz da borda no canto inferior direito e no superior esquerdo: a diferença é o relevo. As
 /// duas faixas não se tocam, para o botão ativo ter outros caracteres.
 const IDLE_LIGHT: (f32, f32) = (FAR, 0.35);

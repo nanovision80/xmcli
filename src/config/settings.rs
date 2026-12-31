@@ -92,6 +92,8 @@ pub struct Audio {
     pub sample_rate: u32,
     /// Latência alvo do dispositivo, em milissegundos.
     pub latency_ms: u16,
+    /// Volume com que o player abre, em % (RF-506). Não vale para `--render` nem `--stdout`.
+    pub volume_percent: u8,
 }
 
 /// Barramento de visualização (RF-309, RF-620).
@@ -159,6 +161,10 @@ pub struct Ui {
     pub marquee: Marquee,
     /// Quanto cada toque nas setas avança ou recua a música, em segundos (RF-504).
     pub seek_step_seconds: u16,
+    /// Quanto cada toque muda o volume, em pontos percentuais (RF-506).
+    pub volume_step_percent: u8,
+    /// Quanto cada toque muda o balanço, em pontos percentuais.
+    pub balance_step_percent: u8,
     /// O que o display de tempo mostra ao abrir (RF-505).
     pub time_display: TimeDisplay,
 }
@@ -282,6 +288,12 @@ impl Settings {
             u64::from(SNAPSHOT_CAPACITY_MIN),
             u64::from(SNAPSHOT_CAPACITY_MAX),
         )?;
+        check_range(
+            "audio.volume_percent",
+            u64::from(self.audio.volume_percent),
+            0,
+            u64::from(PERCENT_MAX),
+        )?;
         check_range("io.max_file_bytes", self.io.max_file_bytes, 1, u64::MAX)?;
         self.ui.validate()
     }
@@ -378,6 +390,18 @@ impl Ui {
             u64::from(self.seek_step_seconds),
             1,
             u64::from(SEEK_STEP_MAX_SECONDS),
+        )?;
+        check_range(
+            "ui.volume_step_percent",
+            u64::from(self.volume_step_percent),
+            1,
+            u64::from(PERCENT_MAX),
+        )?;
+        check_range(
+            "ui.balance_step_percent",
+            u64::from(self.balance_step_percent),
+            1,
+            u64::from(PERCENT_MAX),
         )
     }
 }

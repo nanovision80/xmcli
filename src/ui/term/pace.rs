@@ -182,6 +182,8 @@ mod tests {
                 pause_ms: 0,
             },
             seek_step_seconds: 1,
+            volume_step_percent: 1,
+            balance_step_percent: 1,
             time_display: TimeDisplay::Elapsed,
         }
     }

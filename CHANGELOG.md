@@ -13,6 +13,8 @@ o projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/).
   (RF-504, RF-207).
 - Display de tempo em dígitos grandes, decorrido ou restante, alternado com `t`; o modo inicial vem de `ui.time_display` (RF-505). O anúncio da faixa
   sem interface passa a mostrar a duração no mesmo formato, `mm:ss`.
+- Sliders de volume (`↑`/`↓`) e de balanço (`[`/`]`), com efeito imediato. Valem para a lista
+  inteira; o volume inicial vem de `audio.volume_percent` (RF-506).
 - Linguagem visual do player: luz vira caractere, e o que não está em uso recua. Moldura
   preenchida, com um ponto de luz que a percorre conforme a música, e botões em relevo. Três famílias de caracteres — blocos, símbolos e letras —, trocadas com `g`; a
   inicial vem de `ui.glyphs`, e terminal sem UTF-8 abre em símbolos (RF-519).

@@ -2,5 +2,6 @@
 
 pub mod clock;
 pub mod device;
+pub mod levels;
 pub mod offline;
 pub mod wav;

@@ -18,9 +18,9 @@
 |aa                                                                            cc|
 |aa                                                                            c.|
 |oaoaoaoaoaooooooooooooeoeoeoeoeoeoeeeeeeeeeeeecececececececececececccccc.c.c.c.c|
-|ao     @@@ @@@    @  @@@ e oooeec @@@WWW oooeec oooeec oooeec                 c.|
+|ao     @@@ @@@    @  @@@ e oooeec @@@WWW oooeec oooeec oooeec  VOL [coaSMW@O] c.|
 |oa     @ @   @ @ @@  @ @ o e << . @ |> Q e || . e [] . e >> .                 ..|
-|oo     W W  WW    W  WWW e ccc... WQQMMM ccc... ccc... ccc...                 ..|
+|oo     W W  WW    W  WWW e ccc... WQQMMM ccc... ccc... ccc...  BAL [....O...] ..|
 |oo     Q Q   Q Q  Q  Q Q e                                                    ..|
 |oo     MMM MMM   MMM MMM e [..cceeeooaaaRRSSSMMQQQWW@@@O..............] 04:57 ..|
 |ooeoeoeoeoeoeoeeeeeeeeeeeecececececececccccccccccc.c.c.c.c.c.c..................|
@@ -43,12 +43,12 @@
 |nnffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffqq|
 |nnffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffrr|
 |nnnnnnnnnnnnnnnnnnsssssssssssssssssssssssssssssssssrrttuuuppppqqqqqqtttttrrrrrrr|
-|nnfffffdddfdddffffdffdddfsfnnsssrfbbvvvvfnnsssrfnnsssrfnnsssrfffffffffffffffffrr|
-|nnfffffwfwfffwfwfwwffwfwfsfsfddfrfvfbbfxfsfddfrfsfddfrfsfddfrfffffffffffffffffyy|
-|nnfffffwfwffwwffffwffwwwfsfrrrryyfvxxxzzfrrrryyfrrrryyfrrrryyfffffffffffffffffyy|
-|nnfffffAfAfffAfAffAffAfAfsffffffffffffffffffffffffffffffffffffffffffffffffffffyy|
-|nsfffffAAAfAAAfffAAAfAAAfsfBCDDDDEEEFFFGGGGzzzxxxvvvvbbbyyyyyyyyyyyyyyBfHHHHHfyy|
-|ssssssssssssssssssssssssssssssrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrryyyyyyyyyyyyyyyyy|
+|nnfffffdddfdddffffdffdddfsfnnsssrfbbvvvvfnnsssrfnnsssrfnnsssrffwwwwxyzABCvbbxfrr|
+|nnfffffDfDfffDfDfDDffDfDfsfsfddfrfvfbbfCfsfddfrfsfddfrfsfddfrfffffffffffffffffEE|
+|nnfffffDfDffDDffffDffDDDfsfrrrrEEfvCCCBBfrrrrEEfrrrrEEfrrrrEEffwwwwxEEEEbEEExfEE|
+|nnfffffFfFfffFfFffFffFfFfsffffffffffffffffffffffffffffffffffffffffffffffffffffEE|
+|nsfffffFFFfFFFfffFFFfFFFfsfxGyyyyzzzAAAHHHHBBBCCCvvvvbbbEEEEEEEEEEEEEExfwwwwwfEE|
+|ssssssssssssssssssssssssssssssrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrEEEEEEEEEEEEEEEEE|
 --- legenda
 a  texto rgb(147,152,167)  fundo rgb(5,5,5)
 b  texto rgb(255,138,31)  fundo rgb(5,5,5)
@@ -72,15 +72,15 @@ s  texto rgb(109,113,123)  fundo rgb(5,5,5)
 t  texto rgb(101,96,98)  fundo rgb(5,5,5)
 u  texto rgb(114,109,110)  fundo rgb(5,5,5)
 v  texto rgb(237,129,29)  fundo rgb(5,5,5)
-w  texto rgb(216,216,216)  fundo rgb(5,5,5)
-x  texto rgb(220,119,27)  fundo rgb(5,5,5)
-y  texto rgb(83,86,95)  fundo rgb(5,5,5)
-z  texto rgb(202,110,25)  fundo rgb(5,5,5)
-A  texto rgb(200,200,200)  fundo rgb(5,5,5)
-B  texto rgb(185,192,210)  fundo rgb(5,5,5)
-C  texto rgb(115,62,14)  fundo rgb(5,5,5)
-D  texto rgb(132,72,16)  fundo rgb(5,5,5)
-E  texto rgb(150,81,18)  fundo rgb(5,5,5)
-F  texto rgb(167,91,20)  fundo rgb(5,5,5)
-G  texto rgb(185,100,22)  fundo rgb(5,5,5)
-H  texto rgb(104,104,104)  fundo rgb(5,5,5)
+w  texto rgb(104,104,104)  fundo rgb(5,5,5)
+x  texto rgb(185,192,210)  fundo rgb(5,5,5)
+y  texto rgb(132,72,16)  fundo rgb(5,5,5)
+z  texto rgb(150,81,18)  fundo rgb(5,5,5)
+A  texto rgb(167,91,20)  fundo rgb(5,5,5)
+B  texto rgb(202,110,25)  fundo rgb(5,5,5)
+C  texto rgb(220,119,27)  fundo rgb(5,5,5)
+D  texto rgb(216,216,216)  fundo rgb(5,5,5)
+E  texto rgb(83,86,95)  fundo rgb(5,5,5)
+F  texto rgb(200,200,200)  fundo rgb(5,5,5)
+G  texto rgb(115,62,14)  fundo rgb(5,5,5)
+H  texto rgb(185,100,22)  fundo rgb(5,5,5)

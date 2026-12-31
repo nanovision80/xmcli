@@ -10,6 +10,7 @@ mod vt;
 use std::time::Duration;
 
 use serde_json::json;
+use xmcli::audio::levels::Levels;
 use xmcli::config::{self, GlyphStyle, Settings, TimeDisplay};
 use xmcli::ui::chrome::frame::{self, View};
 use xmcli::ui::chrome::marquee;
@@ -60,6 +61,7 @@ fn drawn_in(
         position: 0.0,
         duration: DURATION,
         time: TimeDisplay::Elapsed,
+        levels: Levels::centered(settings.audio.volume_percent),
     };
     adjust(&mut view);
     let mut buffer = Buffer::new(width, height);
@@ -124,6 +126,17 @@ fn seek_mostra_a_posicao_na_faixa() {
         "seek-um-terco-80x24-truecolor",
         &show(&third, ColorDepth::TrueColor),
     );
+}
+
+#[test]
+fn volume_e_balanco_aparecem_sem_cor() {
+    let quiet = drawn_with(80, 24, |view| {
+        view.levels = Levels {
+            volume: 40,
+            balance: -60,
+        };
+    });
+    assert_snapshot("niveis-80x24-mono", &show(&quiet, ColorDepth::Mono));
 }
 
 #[test]

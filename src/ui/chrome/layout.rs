@@ -19,7 +19,7 @@
 //! layout que sirva, e o player cai para o modo de uma linha (RF-511, etapa 5.10).
 
 use crate::ui::chrome::digits;
-use crate::ui::chrome::transport::BUTTON_HEIGHT;
+use crate::ui::chrome::transport::{BUTTON_HEIGHT, ROW_WIDTH};
 
 /// Menor terminal em que o player completo funciona (RF-513).
 pub const MIN_WIDTH: u16 = 80;
@@ -33,6 +33,9 @@ const EDGE: u16 = 1;
 
 /// Espaço entre a moldura e o que ela cerca, no painel de controles.
 const MARGIN: u16 = 1;
+
+/// Maior largura dos sliders de volume e balanço: além disso o ponto fica longe do rótulo.
+const LEVELS_MAX_WIDTH: u16 = 32;
 
 /// Altura do painel de controles: a do relógio, que é a maior peça dele.
 const CONTROL_ROWS: u16 = digits::HEIGHT;
@@ -57,6 +60,8 @@ pub struct Regions {
     /// Coluna de moldura entre o relógio e o resto dos controles.
     pub separator: u16,
     pub buttons: Rect,
+    /// Volume e balanço, ao lado dos botões e com a altura deles.
+    pub levels: Rect,
     pub seek: Rect,
 }
 
@@ -88,6 +93,8 @@ pub fn layout(width: u16, height: u16, clock_width: u16) -> Layout {
         width: right_width,
         height,
     };
+    let buttons = right(controls, BUTTON_HEIGHT);
+    let taken = ROW_WIDTH + MARGIN + MARGIN;
     Layout::Full(Regions {
         title: Rect {
             x: SIDE,
@@ -109,7 +116,12 @@ pub fn layout(width: u16, height: u16, clock_width: u16) -> Layout {
             height: CONTROL_ROWS,
         },
         separator,
-        buttons: right(controls, BUTTON_HEIGHT),
+        buttons,
+        levels: Rect {
+            x: buttons.x + taken,
+            width: right_width.saturating_sub(taken).min(LEVELS_MAX_WIDTH),
+            ..buttons
+        },
         seek: right(controls + CONTROL_ROWS - 1, 1),
     })
 }
@@ -147,10 +159,18 @@ mod tests {
 
     #[test]
     fn os_botoes_cabem_no_minimo() {
-        use crate::ui::chrome::transport::{BUTTON_GAP, BUTTON_WIDTH, BUTTONS};
-        let count = BUTTONS.len() as u16;
-        let needed = count * BUTTON_WIDTH + (count - 1) * BUTTON_GAP;
-        assert!(regions(MIN_WIDTH, MIN_HEIGHT).buttons.width >= needed);
+        assert!(regions(MIN_WIDTH, MIN_HEIGHT).buttons.width >= ROW_WIDTH);
+    }
+
+    #[test]
+    fn os_niveis_ficam_entre_os_botoes_e_a_moldura() {
+        let regions = regions(MIN_WIDTH, MIN_HEIGHT);
+        assert_eq!(regions.levels.x, regions.buttons.x + ROW_WIDTH + 2);
+        assert_eq!(regions.levels.x + regions.levels.width, 77);
+        assert_eq!(
+            super::tests::regions(200, 60).levels.width,
+            LEVELS_MAX_WIDTH
+        );
     }
 
     #[test]

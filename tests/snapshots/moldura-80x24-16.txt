@@ -18,9 +18,9 @@
 |▒▓                                                                            ░░|
 |▓▒                                                                            ░░|
 |▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
-|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░                 ░░|
+|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░  VOL [░▒▒▓▓██O] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒ ▒ << ░ █ |> ▓ ▒ || ░ ▒ [] ░ ▒ >> ░                 ░░|
-|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░                 ░░|
+|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░  BAL [░░░░O░░░] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒                                                    ░░|
 |▒░     ▓▓▓ ▓▓▓   ▓▓▓ ▓▓▓ ░ [O░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 04:57 ░░|
 |░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
@@ -43,9 +43,9 @@
 |ccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcc|
 |ccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcc|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|ccdddddbbbdbbbdddbbbdbbbdcdccccccdaaaaaadccccccdccccccdccccccdddddddddddddddddcc|
+|ccdddddbbbdbbbdddbbbdbbbdcdccccccdaaaaaadccccccdccccccdccccccddccccbeeeaaaaabdcc|
 |ccdddddbdbdbdbdbdbdbdbdbdcdcdbbdcdadaadadcdbbdcdcdbbdcdcdbbdcdddddddddddddddddcc|
-|ccdddddbdbdbdbdddbdbdbdbdcdccccccdaaaaaadccccccdccccccdccccccdddddddddddddddddcc|
+|ccdddddbdbdbdbdddbdbdbdbdcdccccccdaaaaaadccccccdccccccdccccccddccccbccccacccbdcc|
 |ccdddddbdbdbdbdbdbdbdbdbdcddddddddddddddddddddddddddddddddddddddddddddddddddddcc|
 |ccdddddbbbdbbbdddbbbdbbbdcdbacccccccccccccccccccccccccccccccccccccccccbdcccccdcc|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
@@ -54,3 +54,4 @@ a  texto idx(3)  fundo idx(0)
 b  texto idx(7)  fundo idx(0)
 c  texto idx(8)  fundo idx(0)
 d  texto idx(0)  fundo idx(0)
+e  texto idx(1)  fundo idx(0)

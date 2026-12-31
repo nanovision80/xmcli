@@ -16,6 +16,7 @@ use ringbuf::{HeapCons, HeapProd, HeapRb};
 use thiserror::Error;
 
 use crate::audio::clock::Clock;
+use crate::audio::levels::{self, Gains, Levels};
 use crate::player::{CHANNELS, Engine, EngineError};
 
 /// Quantas vezes a latência alvo cabe no anel.
@@ -70,7 +71,7 @@ pub struct Played {
 /// Pedido da interface à linha de áudio (etapa 2.6).
 ///
 /// Os comandos entram com quem os envia: parar e pausar com o transporte, seek com a barra de
-/// seek; volume com os sliders.
+/// seek, volume e balanço com os sliders.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Command {
     /// Parar agora, sem esperar o anel esvaziar.
@@ -81,10 +82,12 @@ pub enum Command {
     Resume,
     /// Continuar a música deste ponto, em segundos do começo (RF-504).
     Seek(f64),
+    /// Tocar com este volume e este balanço (RF-506).
+    Levels(Levels),
 }
 
-/// O que a fila de comandos pediu desde a última olhada, além de pausa e retomada, que a linha
-/// alimentadora atende na hora.
+/// O que a fila de comandos pediu desde a última olhada, além de pausa, retomada e níveis, que a
+/// linha alimentadora atende na hora.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 struct Requests {
     stop: bool,
@@ -152,7 +155,8 @@ impl Playback {
 /// Começa a tocar numa linha de execução própria e volta assim que o som começou.
 ///
 /// Com `paused`, o dispositivo abre tocando silêncio e a música espera um [`Command::Resume`]
-/// no primeiro quadro — é assim que o player fica parado no começo da faixa.
+/// no primeiro quadro — é assim que o player fica parado no começo da faixa. `levels` vale
+/// desde o primeiro quadro: trocar de faixa não devolve o volume ao máximo.
 ///
 /// O motor é construído lá dentro, por `load`: ele não é `Send` (ver [`Engine`]), e o fluxo do
 /// dispositivo também não é em todas as plataformas. Falha ao carregar ou ao abrir o
@@ -163,6 +167,7 @@ pub fn start(
     latency_ms: u16,
     wanted: Option<String>,
     paused: bool,
+    levels: Levels,
 ) -> Result<Playback, DeviceError> {
     let clock = Clock::new(sample_rate);
     clock.set_paused(paused);
@@ -171,6 +176,7 @@ pub fn start(
 
     let feeder = Feeder {
         clock: Arc::clone(&clock),
+        gains: Arc::new(Gains::new(levels)),
         commands: pending,
         sample_rate,
         latency_ms,
@@ -196,6 +202,8 @@ pub fn start(
 /// A linha que renderiza o motor e alimenta o anel do dispositivo.
 struct Feeder {
     clock: Arc<Clock>,
+    /// O ganho que o callback deve alcançar.
+    gains: Arc<Gains>,
     commands: HeapCons<Command>,
     sample_rate: u32,
     latency_ms: u16,
@@ -303,10 +311,15 @@ impl Feeder {
             HeapRb::<f32>::new(capacity.max(BLOCK_FRAMES * CHANNELS)).split();
 
         let callback_clock = Arc::clone(&self.clock);
+        let gains = Arc::clone(&self.gains);
+        let mut gain = gains.get();
         let stream = device
             .build_output_stream(
                 config,
-                move |out: &mut [f32], _| feed_device(out, &mut consumer, &callback_clock),
+                move |out: &mut [f32], _| {
+                    let taken = feed_device(out, &mut consumer, &callback_clock);
+                    levels::apply(&mut out[..taken], &mut gain, gains.get());
+                },
                 |error| tracing::warn!(%error, "erro no fluxo de áudio"),
                 None,
             )
@@ -316,7 +329,7 @@ impl Feeder {
         Ok((stream, producer))
     }
 
-    /// Atende pausa e retomada na hora e devolve o resto do que a fila pediu.
+    /// Atende pausa, retomada e níveis na hora e devolve o resto do que a fila pediu.
     fn poll(&mut self) -> Requests {
         let mut requests = Requests::default();
         while let Some(command) = self.commands.try_pop() {
@@ -325,22 +338,24 @@ impl Feeder {
                 Command::Pause => self.clock.set_paused(true),
                 Command::Resume => self.clock.set_paused(false),
                 Command::Seek(seconds) => requests.seek = Some(seconds),
+                Command::Levels(levels) => self.gains.set(levels),
             }
         }
         requests
     }
 }
 
-/// O callback do dispositivo.
+/// O que o callback do dispositivo faz antes do ganho: copiar do anel para a saída.
 ///
-/// Único trabalho dele: copiar do anel para a saída. Sem alocação, sem lock, sem I/O
-/// (CLAUDE.md §2, invariante 1); os sinalizadores do relógio que ele lê são átomos.
-fn feed_device(out: &mut [f32], ring: &mut impl Consumer<Item = f32>, clock: &Clock) {
+/// Devolve quantas amostras de música copiou; o resto de `out` é silêncio. Sem alocação, sem
+/// lock, sem I/O (CLAUDE.md §2, invariante 1); os sinalizadores do relógio que ele lê são
+/// átomos.
+fn feed_device(out: &mut [f32], ring: &mut impl Consumer<Item = f32>, clock: &Clock) -> usize {
     if clock.is_paused() {
         // O anel fica como está e nada é entregue: retomar continua da amostra seguinte, e o
         // relógio não anda enquanto nada soa. Este silêncio foi pedido; não é estouro.
         out.fill(0.0);
-        return;
+        return 0;
     }
     let taken = ring.pop_slice(out);
     if taken < out.len() {
@@ -356,6 +371,7 @@ fn feed_device(out: &mut [f32], ring: &mut impl Consumer<Item = f32>, clock: &Cl
         }
     }
     clock.deliver((taken / CHANNELS) as u64);
+    taken
 }
 
 /// Escolhe o dispositivo pedido, ou o padrão do sistema (RF-401).
@@ -398,6 +414,7 @@ mod tests {
         let (commands, pending) = HeapRb::<Command>::new(COMMAND_CAPACITY).split();
         let feeder = Feeder {
             clock: Clock::new(RATE),
+            gains: Arc::new(Gains::new(Levels::centered(levels::VOLUME_MAX))),
             commands: pending,
             sample_rate: RATE,
             latency_ms: 0,
@@ -456,6 +473,19 @@ mod tests {
     }
 
     #[test]
+    fn os_niveis_valem_sem_esperar_o_anel() {
+        let (mut feeder, mut commands) = feeder();
+        let levels = Levels {
+            volume: 40,
+            balance: 30,
+        };
+        let _ = commands.try_push(Command::Levels(levels));
+
+        assert_eq!(feeder.poll(), Requests::default());
+        assert_eq!(feeder.gains.get(), levels.gains());
+    }
+
+    #[test]
     fn parar_interrompe_o_feed() {
         let (mut feeder, mut commands) = feeder();
         let mut tone = TestTone::new(RATE, 0.5);
@@ -473,7 +503,8 @@ mod tests {
         let mut consumer = ring(CALLBACK_FRAMES);
         let mut out = [0.0; CALLBACK_FRAMES * CHANNELS];
 
-        feed_device(&mut out, &mut consumer, &clock);
+        let taken = feed_device(&mut out, &mut consumer, &clock);
+        assert_eq!(taken, out.len());
         assert_eq!(out[0], 1.0);
         assert_eq!(clock.frames_played(), CALLBACK_FRAMES as u64);
         assert_eq!(clock.underruns(), 0);

@@ -18,9 +18,9 @@
 |▒▓                                                                            ░░|
 |▓▒                                                                            ░░|
 |▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
-|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░                 ░░|
+|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░  VOL [░▒▒▓▓██O] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒ ▒ << ░ █ |> ▓ ▒ || ░ ▒ [] ░ ▒ >> ░                 ░░|
-|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░                 ░░|
+|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░  BAL [░░░░O░░░] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒                                                    ░░|
 |▒░     ▓▓▓ ▓▓▓   ▓▓▓ ▓▓▓ ░ [O░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 04:57 ░░|
 |░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
@@ -43,12 +43,12 @@
 |lleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
 |lleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
 |mmmmmnnnnnoooooooodddddddddddddddddddddddddddddddddggggggggggggggggggggggggggggg|
-|ooeeeeeccceccceeecccecccedeoodddgeaappppeoodddgeoodddgeoodddgeeeeeeeeeeeeeeeeegg|
-|ooeeeeeqeqeqeqeqeqeqeqeqededeccegepeaaeredeccegedeccegedeccegeeeeeeeeeeeeeeeeess|
-|ooeeeeeqeqeqeqeeeqeqeqeqedeggggsseprrrtteggggsseggggsseggggsseeeeeeeeeeeeeeeeess|
-|ooeeeeeueueueueueueueueuedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeess|
-|odeeeeeuuueuuueeeuuueuuuedevasssssssssssssssssssssssssssssssssssssssssvewwwwwess|
-|ddddddddddddddddddddddddddddddgggggggggggggggggggggggggggggggggsssssssssssssssss|
+|ooeeeeeccceccceeecccecccedeoodddgeaappppeoodddgeoodddgeoodddgeeqqqqrstuvwpaaregg|
+|ooeeeeexexexexexexexexexededeccegepeaaewedeccegedeccegedeccegeeeeeeeeeeeeeeeeeyy|
+|ooeeeeexexexexeeexexexexedeggggyyepwwwvveggggyyeggggyyeggggyyeeqqqqryyyyayyyreyy|
+|ooeeeeezezezezezezezezezedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeyy|
+|odeeeeezzzezzzeeezzzezzzederayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyreqqqqqeyy|
+|ddddddddddddddddddddddddddddddgggggggggggggggggggggggggggggggggyyyyyyyyyyyyyyyyy|
 --- legenda
 a  texto rgb(255,138,31)  fundo rgb(5,5,5)
 b  texto rgb(246,145,53)  fundo rgb(5,5,5)
@@ -66,10 +66,13 @@ m  texto rgb(133,117,108)  fundo rgb(5,5,5)
 n  texto rgb(127,121,123)  fundo rgb(5,5,5)
 o  texto rgb(121,126,138)  fundo rgb(5,5,5)
 p  texto rgb(237,129,29)  fundo rgb(5,5,5)
-q  texto rgb(216,216,216)  fundo rgb(5,5,5)
-r  texto rgb(220,119,27)  fundo rgb(5,5,5)
-s  texto rgb(83,86,95)  fundo rgb(5,5,5)
-t  texto rgb(202,110,25)  fundo rgb(5,5,5)
-u  texto rgb(200,200,200)  fundo rgb(5,5,5)
-v  texto rgb(185,192,210)  fundo rgb(5,5,5)
-w  texto rgb(104,104,104)  fundo rgb(5,5,5)
+q  texto rgb(104,104,104)  fundo rgb(5,5,5)
+r  texto rgb(185,192,210)  fundo rgb(5,5,5)
+s  texto rgb(132,72,16)  fundo rgb(5,5,5)
+t  texto rgb(150,81,18)  fundo rgb(5,5,5)
+u  texto rgb(167,91,20)  fundo rgb(5,5,5)
+v  texto rgb(202,110,25)  fundo rgb(5,5,5)
+w  texto rgb(220,119,27)  fundo rgb(5,5,5)
+x  texto rgb(216,216,216)  fundo rgb(5,5,5)
+y  texto rgb(83,86,95)  fundo rgb(5,5,5)
+z  texto rgb(200,200,200)  fundo rgb(5,5,5)

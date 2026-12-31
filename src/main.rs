@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use clap::{CommandFactory, Parser};
 
+use xmcli::audio::levels::Levels;
 use xmcli::audio::{device, offline};
 use xmcli::config::{self, LogLevel, Settings};
 use xmcli::formats::{self, FormatError};
@@ -222,12 +223,18 @@ fn play_one(
 
     // O motor nasce na linha de áudio, que é quem o usa: ele não atravessa linhas (Engine).
     let bytes = input.bytes;
+    // Sem interface não há quem mude o volume: vale o configurado.
+    let levels = ui.as_ref().map_or_else(
+        || Levels::centered(settings.audio.volume_percent),
+        |(screen, _)| screen.levels(),
+    );
     let mut playback = device::start(
         move || player::load(&bytes, rate),
         rate,
         settings.audio.latency_ms,
         args.device.clone(),
         state != Transport::Playing,
+        levels,
     )?;
     announce(playback.duration_seconds);
     let exit = match ui {

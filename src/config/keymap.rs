@@ -64,6 +64,14 @@ pub enum Action {
     SeekForward,
     /// Recuar a música um passo.
     SeekBackward,
+    /// Aumentar o volume em `ui.volume_step_percent` (RF-506).
+    VolumeUp,
+    /// Diminuir o volume.
+    VolumeDown,
+    /// Levar o balanço para a esquerda em `ui.balance_step_percent` (RF-506).
+    BalanceLeft,
+    /// Levar o balanço para a direita.
+    BalanceRight,
     /// Alternar o display de tempo entre decorrido e restante (RF-505).
     ToggleTime,
     /// Trocar a família de caracteres: símbolos, letras, blocos (RF-519).

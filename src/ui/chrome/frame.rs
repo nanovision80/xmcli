@@ -1,14 +1,16 @@
-//! O quadro do player: moldura, título, relógio, botões e seek, e o aviso de terminal pequeno.
+//! O quadro do player: moldura, título, relógio, botões e sliders, e o aviso de terminal
+//! pequeno.
 //!
 //! Na linguagem do RF-519: a luz diz o que está em uso. Só a família de blocos sai do ASCII de
 //! 7 bits, que é sempre suficiente (§3.5 dos requisitos).
 
 use std::time::Duration;
 
+use crate::audio::levels::{BALANCE_MAX, Levels, VOLUME_MAX};
 use crate::config::{Color, Marquee, TimeDisplay};
 use crate::ui::chrome::layout::{Layout, MIN_HEIGHT, MIN_WIDTH, Rect, layout};
-use crate::ui::chrome::seek::Spot;
-use crate::ui::chrome::{border, digits, marquee, seek, time, transport};
+use crate::ui::chrome::slider::Spot;
+use crate::ui::chrome::{border, digits, marquee, slider, time, transport};
 use crate::ui::shade::{FAR, Look, NEAR};
 use crate::ui::term::buffer::{Buffer, Cell};
 use crate::ui::term::color::Rgb;
@@ -28,6 +30,11 @@ const TITLE_MARGIN: u16 = 1;
 /// Luz da base dos dígitos do relógio; o topo fica em [`NEAR`].
 const CLOCK_BASE_LIGHT: f32 = 0.7;
 
+/// Rótulos dos sliders de volume e de balanço, com o espaço até a pista.
+const VOLUME_LABEL: &str = "VOL ";
+const BALANCE_LABEL: &str = "BAL ";
+const LEVEL_LABEL_WIDTH: u16 = VOLUME_LABEL.len() as u16;
+
 /// Espaço entre a barra de seek e a duração.
 const DURATION_GAP: u16 = 1;
 
@@ -45,6 +52,7 @@ pub struct View<'a> {
     /// Duração da faixa, em segundos.
     pub duration: f64,
     pub time: TimeDisplay,
+    pub levels: Levels,
 }
 
 /// Desenha o quadro inteiro do cromo: fundo, moldura e o que ela cerca ou, se o terminal for
@@ -72,6 +80,7 @@ pub fn draw(frame: &mut Buffer, look: &Look, view: &View) {
             title(frame, regions.title, view, &pens);
             big_clock(frame, regions.clock, look, &clock);
             buttons(frame, regions.buttons, look, view.transport, &pens);
+            levels(frame, regions.levels, look, view, &pens);
             seek_bar(frame, regions.seek, look, view, &pens);
         }
         Layout::TooSmall => {
@@ -172,32 +181,33 @@ fn buttons(frame: &mut Buffer, rect: Rect, look: &Look, state: Transport, pens: 
     }
 }
 
-/// A barra de seek e a duração: um rastro que clareia até o ponto atual, e o que falta ao
-/// longe.
+/// Os sliders de volume e de balanço, na primeira e na última linha dos botões.
+fn levels(frame: &mut Buffer, rect: Rect, look: &Look, view: &View, pens: &Pens) {
+    let width = usize::from(rect.width.saturating_sub(LEVEL_LABEL_WIDTH));
+    let volume = slider::from_start(width, view.levels.volume.into(), VOLUME_MAX.into());
+    let balance = slider::from_center(width, view.levels.balance.into(), BALANCE_MAX.into());
+    let bottom = rect.y + rect.height - 1;
+    for (y, label, spots) in [
+        (rect.y, VOLUME_LABEL, volume),
+        (bottom, BALANCE_LABEL, balance),
+    ] {
+        if let Some(spots) = spots {
+            write(frame, rect.x, y, label, pens.dim);
+            track(frame, rect.x + LEVEL_LABEL_WIDTH, y, look, &spots, pens);
+        }
+    }
+}
+
+/// A barra de seek e a duração.
 fn seek_bar(frame: &mut Buffer, rect: Rect, look: &Look, view: &View, pens: &Pens) {
     let duration = time::clock(view.duration);
     // `mm:ss` é ASCII e curto.
     let duration_width = duration.len() as u16;
     let width = rect.width.saturating_sub(DURATION_GAP + duration_width);
-    let Some(bar) = seek::bar(usize::from(width), view.position, view.duration) else {
+    let Some(bar) = slider::from_start(usize::from(width), view.position, view.duration) else {
         return;
     };
-    let active = Rgb::from(look.theme.active);
-    let rail = Rgb::from(look.theme.frame);
-    for (x, spot) in (rect.x..).zip(bar) {
-        let (ch, fg) = match spot {
-            Spot::Edge(ch) => (ch, look.lit(rail, NEAR)),
-            Spot::Played(light) => (look.glyph(light), look.lit(active, light)),
-            Spot::Knob => (seek::KNOB, look.lit(active, NEAR)),
-            Spot::Ahead => (look.glyph(FAR), look.lit(rail, FAR)),
-        };
-        let cell = Cell {
-            ch,
-            fg,
-            ..pens.text
-        };
-        frame.set(x, rect.y, cell);
-    }
+    track(frame, rect.x, rect.y, look, &bar, pens);
     write(
         frame,
         rect.x + width + DURATION_GAP,
@@ -205,6 +215,26 @@ fn seek_bar(frame: &mut Buffer, rect: Rect, look: &Look, view: &View, pens: &Pen
         &duration,
         pens.dim,
     );
+}
+
+/// Um slider na linguagem do RF-519: o rastro clareia até o ponto atual, o resto fica ao longe.
+fn track(frame: &mut Buffer, x: u16, y: u16, look: &Look, spots: &[Spot], pens: &Pens) {
+    let active = Rgb::from(look.theme.active);
+    let rail = Rgb::from(look.theme.frame);
+    for (x, spot) in (x..).zip(spots) {
+        let (ch, fg) = match *spot {
+            Spot::Edge(ch) => (ch, look.lit(rail, NEAR)),
+            Spot::Filled(light) => (look.glyph(light), look.lit(active, light)),
+            Spot::Knob => (slider::KNOB, look.lit(active, NEAR)),
+            Spot::Empty => (look.glyph(FAR), look.lit(rail, FAR)),
+        };
+        let cell = Cell {
+            ch,
+            fg,
+            ..pens.text
+        };
+        frame.set(x, y, cell);
+    }
 }
 
 fn fill(frame: &mut Buffer, cell: Cell) {

@@ -18,9 +18,9 @@
 |▒▓                                                                            ░░|
 |▓▒                                                                            ░░|
 |▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
-|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░                 ░░|
+|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░  VOL [░▒▒▓▓██O] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒ ▒ << ░ █ |> ▓ ▒ || ░ ▒ [] ░ ▒ >> ░                 ░░|
-|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░                 ░░|
+|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░  BAL [░░░░O░░░] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒                                                    ░░|
 |▒░     ▓▓▓ ▓▓▓   ▓▓▓ ▓▓▓ ░ [O░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 04:57 ░░|
 |░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
@@ -43,12 +43,12 @@
 |iieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
 |iieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
 |dddddjjjjjjjjjjjjjdddddddddddddddddddddddddddddddddfffffffffffffffffffffffffffff|
-|jjeeeeeccceccceeecccecccedejjdddfeaaaaaaejjdddfejjdddfejjdddfeeeeeeeeeeeeeeeeeff|
-|jjeeeeekekekekekekekekekededeccefeaeaaeledeccefedeccefedeccefeeeeeeeeeeeeeeeeemm|
-|jjeeeeekekekekeeekekekekedeffffmmealllnneffffmmeffffmmeffffmmeeeeeeeeeeeeeeeeemm|
-|jjeeeeeoeoeoeoeoeoeoeoeoedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeemm|
-|jdeeeeeoooeoooeeeoooeoooedeoammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmoepppppemm|
-|ddddddddddddddddddddddddddddddfffffffffffffffffffffffffffffffffmmmmmmmmmmmmmmmmm|
+|jjeeeeeccceccceeecccecccedejjdddfeaaaaaaejjdddfejjdddfejjdddfeekkkklmmnopaaaleff|
+|jjeeeeeqeqeqeqeqeqeqeqeqededeccefeaeaaepedeccefedeccefedeccefeeeeeeeeeeeeeeeeerr|
+|jjeeeeeqeqeqeqeeeqeqeqeqedeffffrreapppooeffffrreffffrreffffrreekkkklrrrrarrrlerr|
+|jjeeeeeleleleleleleleleledeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeerr|
+|jdeeeeelllellleeelllellledelarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrlekkkkkerr|
+|ddddddddddddddddddddddddddddddfffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrr|
 --- legenda
 a  texto idx(208)  fundo idx(232)
 b  texto idx(209)  fundo idx(232)
@@ -60,9 +60,11 @@ g  texto idx(173)  fundo idx(232)
 h  texto idx(137)  fundo idx(232)
 i  texto idx(101)  fundo idx(232)
 j  texto idx(244)  fundo idx(232)
-k  texto idx(188)  fundo idx(232)
-l  texto idx(172)  fundo idx(232)
-m  texto idx(240)  fundo idx(232)
-n  texto idx(166)  fundo idx(232)
-o  texto idx(251)  fundo idx(232)
-p  texto idx(242)  fundo idx(232)
+k  texto idx(242)  fundo idx(232)
+l  texto idx(251)  fundo idx(232)
+m  texto idx(94)  fundo idx(232)
+n  texto idx(130)  fundo idx(232)
+o  texto idx(166)  fundo idx(232)
+p  texto idx(172)  fundo idx(232)
+q  texto idx(188)  fundo idx(232)
+r  texto idx(240)  fundo idx(232)

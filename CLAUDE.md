@@ -351,10 +351,9 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
 - [x] 2.4 Backend nulo: a renderização offline para um destino em memória dá medição
       determinística sem dispositivo nenhum (RF-405)
 - [x] 2.5 Render offline para WAV de 16 bits (RF-403) e PCM cru `f32` em `stdout` (RF-404)
-- [ ] 2.6 Fila SPSC de comandos UI → áudio: play/pause, seek, volume
-      — *adiado para a etapa 5: o único remetente possível é a interface, que ainda não
-      existe. Fila sem remetente é código morto (§3, YAGNI). O anel de áudio e o relógio,
-      que têm consumidor hoje, foram feitos.*
+- [x] 2.6 Fila SPSC de comandos UI → áudio: play/pause, seek, volume
+      — *feita na etapa 5, junto com quem envia cada comando: pausa na 5.3, seek na 5.4, volume
+      e balanço na 5.6. Fila sem remetente seria código morto (§3, YAGNI).*
 - [x] 2.7 Auditoria de licença: `libopenmpt` 0.7.3 é BSD-3-Clause e as crates `openmpt` e
       `openmpt-sys` são BSD-3-Clause-Attribution. A atribuição está no README (RNF-12)
 
@@ -524,7 +523,15 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
       mostrada, e largura fixa na faixa — sinal reservado, minutos com os dígitos da
       duração —, para os botões não pularem. `ui/chrome/time.rs` é a formatação de tempo
       única do programa: o anúncio da faixa e o fim do render no `main.rs` usam a mesma.*
-- [ ] 5.6 Sliders de volume e de balanço/separação estéreo (RF-506)
+- [x] 5.6 Sliders de volume e de balanço (RF-506)
+      — *`VOL` e `BAL` ao lado dos botões; `↑`/`↓` e `[`/`]`, com passos em
+      `ui.volume_step_percent` e `ui.balance_step_percent`, e o volume inicial em
+      `audio.volume_percent`. O ganho é aplicado no callback, depois do anel: na linha
+      alimentadora ele só seria ouvido uns 90 ms depois. O alvo chega por átomos e o callback
+      vai até ele numa rampa do tamanho do buffer, senão cada toque estalaria. Volume ao
+      quadrado, porque linear o slider parece não fazer nada na metade de cima; o balanço só
+      atenua o lado oposto. `--render` e `--stdout` não passam por ele. A separação estéreo é
+      do mixer e ficou na 8.3 (RF-305). `seek.rs` virou `slider.rs`, dos três sliders.*
 - [ ] 5.7 Barra de status com o equivalente tracker do rodapé do Winamp (RF-507), aberta na
       borda de baixo como o título na de cima
 - [ ] 5.8 Teclas vindas de `keymap.json` → ações; overlay de ajuda

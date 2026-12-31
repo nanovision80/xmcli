@@ -162,8 +162,8 @@ informação. Nenhum outro Unicode é requisito. A cor faz o trabalho pesado.
 =-                                                                         ..
 =+=+====-=-=------:-:-:-::::::.:.:.:...................................  [8]   <- modo do palco
 =-  ### ##    ### ### - ==--:: $$@@%% ==--:: ==--:: ==--::  VOL [::=*#O..] ..   <- relógio,
---  # #  #  #   # # # - : << . @ |> % : || . : [] . : >> .  BAL [....O...] ..      botões e
--:  # #  #     ## ### : :::... %%%### :::... :::... :::...                 ..      sliders
+--  # #  #  #   # # # - : << . @ |> % : || . : [] . : >> .                 ..      botões e
+-:  # #  #     ## ### : :::... %%%### :::... :::... :::...  BAL [....O...] ..      sliders
 ::  # #  #  #   # # # :                                                    ..
 ::  ### ###   ### ### . [..::--==+++**##%%@@$$O...................] 04:57  ..   <- seek e duração
 ::: XM 8ch 44.1kHz BPM 125 SPD 06 ORD 07/2A ROW 3C LOOP INTERP:cubic ........   <- status na borda
@@ -176,7 +176,7 @@ informação. Nenhum outro Unicode é requisito. A cor faz o trabalho pesado.
 | RF-503 | **Transporte**: play/pause, stop, faixa anterior/próxima, com estado visual do botão ativo |
 | RF-504 | **Barra de seek** operável por teclado (e por mouse, se `--mouse`), mostrando posição e duração; seek aplica RF-207 |
 | RF-505 | **Display de tempo** em dígitos grandes, alternável entre decorrido e restante, com a duração ao lado da barra de seek |
-| RF-506 | **Sliders** de volume e de balanço/stereo-separation |
+| RF-506 | **Sliders** de volume e de balanço, com efeito imediato e sem estalo. A separação estéreo é do mixer (RF-305) |
 | RF-507 | **Barra de status** com o equivalente tracker do "128 kbps / 44 kHz / stereo" do Winamp: formato, nº de canais, taxa de amostragem, BPM, speed, order/pattern/row, flags (loop, interpolação, filtro) |
 | RF-508 | **Painel de playlist** sobreponível/lateral, com faixa atual destacada, duração por item, shuffle/repeat |
 | RF-509 | **Painel "mixer de canais"** (o lugar do equalizador do Winamp, mas útil aqui): uma faixa por canal com VU, nota corrente, instrumento, e mute/solo — de 4 a 64 canais, com rolagem |
@@ -192,7 +192,7 @@ informação. Nenhum outro Unicode é requisito. A cor faz o trabalho pesado.
 | RF-519 | **Linguagem visual única**, para o cromo e para o palco, na estética de [`layout/ASCII_3D-2.html`](../layout/ASCII_3D-2.html): (a) **luz vira caractere** — cada elemento preenchido usa uma sequência do escuro ao claro; (b) três famílias de caracteres, trocáveis por tecla e em `ui.glyphs`: **blocos** (`░▒▓█`, padrão em terminal UTF-8), **símbolos** (ASCII, padrão nos outros) e **letras** (ASCII); (c) **moldura preenchida**, feita dos mesmos caracteres e não de linhas, com um ponto de luz que a percorre no ritmo da música que soa (RF-602); (d) **profundidade por luz** — o que está em uso é claro, o resto recua; (e) fundo quase preto e uma cor de destaque. As cenas do HTML são exemplos da estética, não modos a portar; o brilho em volta dos caracteres não existe em terminal e fica fora |
 
 **Teclas mínimas:** `space` play/pause · `z/x/c/v/b` transporte (padrão Winamp) · `←/→` seek ·
-`↑/↓` volume · `Tab`/`F1..F6` painéis · `Enter` tela cheia · `w` modo shade · `1..9` modo de
+`↑/↓` volume · `[`/`]` balanço · `Tab`/`F1..F6` painéis · `Enter` tela cheia · `w` modo shade · `1..9` modo de
 visualização · `n` próximo preset · `r` aleatório/auto-cycle · `s` shuffle · `l` loop ·
 `i` interpolação · `g` símbolos/letras/blocos · `?` ajuda · `q` sair.
 

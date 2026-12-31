@@ -52,7 +52,15 @@ pub fn press(state: Transport, action: Action) -> Step {
         (Action::SeekForward, Playing | Paused) => Step::Seek { forward: true },
         (Action::SeekBackward, Playing | Paused) => Step::Seek { forward: false },
         // Não mexe na reprodução: o laço atende antes de perguntar ao transporte.
-        (Action::ToggleTime | Action::CycleGlyphs, _) => Step::Stay,
+        (
+            Action::ToggleTime
+            | Action::CycleGlyphs
+            | Action::VolumeUp
+            | Action::VolumeDown
+            | Action::BalanceLeft
+            | Action::BalanceRight,
+            _,
+        ) => Step::Stay,
     }
 }
 

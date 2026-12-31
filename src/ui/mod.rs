@@ -12,7 +12,8 @@ use std::io;
 use std::time::Instant;
 
 use crate::audio::device::{Command, Playback};
-use crate::config::{Action, GlyphStyle, Glyphs, Keymap, Settings, Theme, TimeDisplay};
+use crate::audio::levels::Levels;
+use crate::config::{Action, GlyphStyle, Glyphs, Keymap, Settings, Theme, TimeDisplay, Ui};
 use crate::ui::chrome::frame::View;
 use crate::ui::shade::Look;
 use crate::ui::term::Session;
@@ -64,6 +65,8 @@ pub struct Screen {
     time: TimeDisplay,
     /// A família de caracteres em uso, que também vale para a lista inteira.
     glyphs: GlyphStyle,
+    /// Volume e balanço, que trocar de faixa não muda.
+    levels: Levels,
 }
 
 impl Screen {
@@ -77,7 +80,13 @@ impl Screen {
             frame: Buffer::new(width, height),
             time: setup.settings.ui.time_display,
             glyphs: opening_glyphs(setup.settings.ui.glyphs, setup.utf8),
+            levels: Levels::centered(setup.settings.audio.volume_percent),
         })
+    }
+
+    /// O volume e o balanço com que a próxima faixa deve abrir.
+    pub fn levels(&self) -> Levels {
+        self.levels
     }
 }
 
@@ -87,6 +96,19 @@ fn opening_glyphs(configured: GlyphStyle, utf8: bool) -> GlyphStyle {
     match configured {
         GlyphStyle::Blocks if !utf8 => GlyphStyle::Symbols,
         other => other,
+    }
+}
+
+/// Os níveis depois de uma tecla de volume ou de balanço; as outras não os mudam.
+fn adjusted(levels: Levels, action: Action, ui: &Ui) -> Levels {
+    // Os dois passos vão até 100, então cabem em i8.
+    let balance_step = ui.balance_step_percent as i8;
+    match action {
+        Action::VolumeUp => levels.with_volume_step(ui.volume_step_percent, true),
+        Action::VolumeDown => levels.with_volume_step(ui.volume_step_percent, false),
+        Action::BalanceRight => levels.with_balance_step(balance_step, true),
+        Action::BalanceLeft => levels.with_balance_step(balance_step, false),
+        _ => levels,
     }
 }
 
@@ -117,6 +139,7 @@ pub fn run(
             position: playback.clock.song_seconds(),
             duration: playback.duration_seconds,
             time: screen.time,
+            levels: screen.levels,
         };
         let look = Look::new(
             setup.theme,
@@ -139,6 +162,18 @@ pub fn run(
                 Input::Resized => resized = true,
                 Input::Action(Action::ToggleTime) => screen.time = screen.time.toggled(),
                 Input::Action(Action::CycleGlyphs) => screen.glyphs = screen.glyphs.next(),
+                Input::Action(
+                    action @ (Action::VolumeUp
+                    | Action::VolumeDown
+                    | Action::BalanceLeft
+                    | Action::BalanceRight),
+                ) => {
+                    let levels = adjusted(screen.levels, action, &setup.settings.ui);
+                    // Fila cheia: o som não mudou, e o slider não pode mentir.
+                    if playback.send(Command::Levels(levels)) {
+                        screen.levels = levels;
+                    }
+                }
                 Input::Action(action) => match transport::press(state, action) {
                     Step::Stay => {}
                     // Fila cheia: o pedido não entrou, e o botão não pode mentir.
@@ -181,5 +216,24 @@ mod tests {
         assert_eq!(opening_glyphs(Blocks, false), Symbols);
         // As famílias em ASCII servem em qualquer terminal.
         assert_eq!(opening_glyphs(Letters, false), Letters);
+    }
+
+    #[test]
+    fn cada_tecla_de_nivel_anda_o_passo_configurado() {
+        let settings = crate::config::resolve(None, std::iter::empty(), &serde_json::json!({}))
+            .expect("a configuração padrão é válida");
+        let ui = &settings.ui;
+        let start = Levels::centered(50);
+        let after = |action| adjusted(start, action, ui);
+
+        assert_eq!(after(Action::VolumeUp).volume, 50 + ui.volume_step_percent);
+        assert_eq!(
+            after(Action::VolumeDown).volume,
+            50 - ui.volume_step_percent
+        );
+        let step = ui.balance_step_percent as i8;
+        assert_eq!(after(Action::BalanceRight).balance, step);
+        assert_eq!(after(Action::BalanceLeft).balance, -step);
+        assert_eq!(after(Action::Quit), start);
     }
 }

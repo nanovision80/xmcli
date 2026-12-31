@@ -9,6 +9,10 @@
   "b": "next",
   "right": "seek_forward",
   "left": "seek_backward",
+  "up": "volume_up",
+  "down": "volume_down",
+  "[": "balance_left",
+  "]": "balance_right",
   "t": "toggle_time",
   "g": "cycle_glyphs"
 }
