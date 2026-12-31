@@ -5,19 +5,26 @@ o projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.3.0] — 2026-12-30
+
+O player ganha linguagem visual própria e os controles que faltavam para mexer na música: seek,
+tempo, volume e balanço (etapas 5.4 a 5.6 e 5.12). A fase F1 fecha com o restante da etapa 5.
+
 ### Adicionado
 
 - Barra de seek: mostra onde está o que está soando dentro da faixa, e as setas `←`/`→`
   avançam e recuam `ui.seek_step_seconds` (5 s por padrão), tocando ou pausado. O seek
   reconstrói o estado dos canais no destino, como se a música tivesse tocado até ali
   (RF-504, RF-207).
-- Display de tempo em dígitos grandes, decorrido ou restante, alternado com `t`; o modo inicial vem de `ui.time_display` (RF-505). O anúncio da faixa
-  sem interface passa a mostrar a duração no mesmo formato, `mm:ss`.
+- Display de tempo em dígitos grandes, decorrido ou restante, alternado com `t`; o modo inicial
+  vem de `ui.time_display` (RF-505). O anúncio da faixa sem interface passa a mostrar a duração
+  no mesmo formato, `mm:ss`.
 - Sliders de volume (`↑`/`↓`) e de balanço (`[`/`]`), com efeito imediato. Valem para a lista
   inteira; o volume inicial vem de `audio.volume_percent` (RF-506).
 - Linguagem visual do player: luz vira caractere, e o que não está em uso recua. Moldura
-  preenchida, com um ponto de luz que a percorre conforme a música, e botões em relevo. Três famílias de caracteres — blocos, símbolos e letras —, trocadas com `g`; a
-  inicial vem de `ui.glyphs`, e terminal sem UTF-8 abre em símbolos (RF-519).
+  preenchida, com um ponto de luz que a percorre conforme a música, e botões em relevo. Três
+  famílias de caracteres — blocos, símbolos e letras —, trocadas com `g`; a inicial vem de
+  `ui.glyphs`, e terminal sem UTF-8 abre em símbolos (RF-519).
 - Tema `reef`, de fundo quase preto e destaque laranja.
 
 ### Mudado
@@ -150,6 +157,7 @@ reproduz corretamente pelo motor externo, ainda sem interface.
 - O descompressor `PP20` foi verificado apenas contra fluxos construídos a partir da descrição
   do formato, ainda não contra um arquivo real.
 
-[Não lançado]: https://github.com/nanovision80/xmcli/compare/v0.2.0...HEAD
+[Não lançado]: https://github.com/nanovision80/xmcli/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/nanovision80/xmcli/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nanovision80/xmcli/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/nanovision80/xmcli/releases/tag/v0.1.0
