@@ -1,7 +1,8 @@
-//! O display de tempo do transporte, decorrido ou restante (RF-505).
+//! O display de tempo, decorrido ou restante (RF-505).
 //!
-//! `01:23 / 04:57` ou `-03:34 / 04:57`, como no Winamp. Os segundos são truncados dos dois
-//! lados, de modo que decorrido e restante sempre somam a duração mostrada.
+//! ` 01:23` ou `-03:34`, como no Winamp; a duração aparece ao lado, na barra de seek. Os
+//! segundos são truncados dos dois lados, de modo que decorrido e restante sempre somam a
+//! duração mostrada.
 
 use crate::config::TimeDisplay;
 
@@ -11,15 +12,14 @@ const SECONDS_PER_MINUTE: u64 = 60;
 const REMAINING_SIGN: char = '-';
 /// No lugar do sinal, no decorrido: o texto não muda de largura ao alternar.
 const ELAPSED_SIGN: char = ' ';
-/// Entre a posição e a duração.
-const SEPARATOR: &str = " / ";
 
 /// Uma duração como `mm:ss`; minutos passam de dois dígitos quando precisam.
 pub fn clock(seconds: f64) -> String {
     clock_padded(whole_seconds(seconds), 0)
 }
 
-/// O display inteiro para a posição dada, sempre com a largura de [`width`].
+/// O tempo que o relógio mostra, sempre com a mesma largura ao longo da faixa: ` 01:23` ou
+/// `-03:34`.
 pub fn display(mode: TimeDisplay, position: f64, duration: f64) -> String {
     let total = whole_seconds(duration);
     let elapsed = whole_seconds(position).min(total);
@@ -27,19 +27,8 @@ pub fn display(mode: TimeDisplay, position: f64, duration: f64) -> String {
         TimeDisplay::Elapsed => (ELAPSED_SIGN, elapsed),
         TimeDisplay::Remaining => (REMAINING_SIGN, total - elapsed),
     };
-    // A posição usa tantos dígitos de minuto quanto a duração, para o texto não mudar de
-    // largura no meio da faixa.
-    let digits = minute_digits(total);
-    format!(
-        "{sign}{}{SEPARATOR}{}",
-        clock_padded(shown, digits),
-        clock_padded(total, digits)
-    )
-}
-
-/// Largura de [`display`] para uma faixa com esta duração.
-pub fn width(duration: f64) -> usize {
-    display(TimeDisplay::Elapsed, 0.0, duration).chars().count()
+    // Tantos dígitos de minuto quanto a duração, para não mudar de largura no meio da faixa.
+    format!("{sign}{}", clock_padded(shown, minute_digits(total)))
 }
 
 fn whole_seconds(seconds: f64) -> u64 {
@@ -76,41 +65,26 @@ mod tests {
 
     #[test]
     fn decorrido_e_restante_somam_a_duracao() {
-        assert_eq!(display(TimeDisplay::Elapsed, 83.6, 297.9), " 01:23 / 04:57");
-        assert_eq!(
-            display(TimeDisplay::Remaining, 83.6, 297.9),
-            "-03:34 / 04:57"
-        );
-        assert_eq!(
-            display(TimeDisplay::Remaining, 0.0, 297.9),
-            "-04:57 / 04:57"
-        );
+        assert_eq!(display(TimeDisplay::Elapsed, 83.6, 297.9), " 01:23");
+        assert_eq!(display(TimeDisplay::Remaining, 83.6, 297.9), "-03:34");
+        assert_eq!(display(TimeDisplay::Remaining, 0.0, 297.9), "-04:57");
     }
 
     #[test]
     fn posicao_alem_do_fim_para_no_fim() {
-        assert_eq!(
-            display(TimeDisplay::Elapsed, 400.0, 297.0),
-            " 04:57 / 04:57"
-        );
-        assert_eq!(
-            display(TimeDisplay::Remaining, 400.0, 297.0),
-            "-00:00 / 04:57"
-        );
+        assert_eq!(display(TimeDisplay::Elapsed, 400.0, 297.0), " 04:57");
+        assert_eq!(display(TimeDisplay::Remaining, 400.0, 297.0), "-00:00");
     }
 
     #[test]
     fn a_largura_nao_muda_na_faixa_nem_ao_alternar() {
-        let duration = 6_000.0;
-        let expected = width(duration);
+        const DURATION: f64 = 6_000.0;
         for position in [0.0, 59.0, 600.0, 5_999.0] {
             for mode in [TimeDisplay::Elapsed, TimeDisplay::Remaining] {
-                assert_eq!(display(mode, position, duration).chars().count(), expected);
+                let text = display(mode, position, DURATION);
+                assert_eq!(text.chars().count(), "-100:00".len());
             }
         }
-        assert_eq!(
-            display(TimeDisplay::Elapsed, 5.0, duration),
-            " 000:05 / 100:00"
-        );
+        assert_eq!(display(TimeDisplay::Elapsed, 5.0, DURATION), " 000:05");
     }
 }

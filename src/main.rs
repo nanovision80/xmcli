@@ -16,6 +16,7 @@ use xmcli::info::Report;
 use xmcli::io::{self, Input};
 use xmcli::player;
 use xmcli::ui::chrome::{marquee, time};
+use xmcli::ui::term::charset;
 use xmcli::ui::term::color::{self, ColorDepth};
 use xmcli::ui::transport::Transport;
 use xmcli::ui::{self, Exit, Screen, Setup};
@@ -106,11 +107,14 @@ fn play_all(args: &Args, settings: &Settings, colors: ColorDepth) -> anyhow::Res
 
     let theme = config::theme(settings);
     let keymap = config::keymap();
+    let glyphs = config::glyphs();
     let setup = Setup {
         settings,
         theme: &theme,
         keymap: &keymap,
+        glyphs: &glyphs,
         colors,
+        utf8: charset::is_utf8(|name| std::env::var_os(name)),
     };
     // A interface só sobe num terminal: com a saída num arquivo ou num cano, o player toca
     // sem ela, como antes.

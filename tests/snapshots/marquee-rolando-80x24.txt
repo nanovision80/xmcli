@@ -1,56 +1,75 @@
 80x24 truecolor
 --- texto
-|+------------------------------------------------------------------------------+|
-|| xmcli  >> e Debris by Captain of Image, 1991. Greetings to all trackers - << ||
-|+------------------------------------------------------------------------------+|
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-|+------------------------------------------------------------------------------+|
-||  00:00 / 04:57  |<  (>)  ||   []   >|                                        ||
-|| [o-------------------------------------------------------------------------] ||
-||                                                                              ||
-|+------------------------------------------------------------------------------+|
+|████ xmcli ██ e Debris by Captain of Image, 1991. Greetings to all trackers ▒░▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░░|
+|██                                                                            ░░|
+|██                                                                            ░░|
+|█▓                                                                            ░░|
+|▓█                                                                            ░░|
+|▓▓                                                                            ░░|
+|▒▓                                                                            ░░|
+|▓▒                                                                            ░░|
+|▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░                 ░░|
+|▒▒     █ █ █ █ █ █ █ █ █ ▒ ▒ << ░ █ |> ▓ ▒ || ░ ▒ [] ░ ▒ >> ░                 ░░|
+|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░                 ░░|
+|▒▒     █ █ █ █ █ █ █ █ █ ▒                                                    ░░|
+|▒░     ▓▓▓ ▓▓▓   ▓▓▓ ▓▓▓ ░ [O░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 04:57 ░░|
+|░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
 --- cores
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acbbbbbbbbbbbbbbcbbbbbdddbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccca|
-|acbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaabbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddd|
+|aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|hheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|hheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|iieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|jjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|kkeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|lleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|lleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegg|
+|mmmmmnnnnnoooooooodddddddddddddddddddddddddddddddddggggggggggggggggggggggggggggg|
+|ooeeeeeccceccceeecccecccedeoodddgeaappppeoodddgeoodddgeoodddgeeeeeeeeeeeeeeeeegg|
+|ooeeeeeqeqeqeqeqeqeqeqeqededeccegepeaaeredeccegedeccegedeccegeeeeeeeeeeeeeeeeess|
+|ooeeeeeqeqeqeqeeeqeqeqeqedeggggsseprrrtteggggsseggggsseggggsseeeeeeeeeeeeeeeeess|
+|ooeeeeeueueueueueueueueuedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeess|
+|odeeeeeuuueuuueeeuuueuuuedevasssssssssssssssssssssssssssssssssssssssssvewwwwwess|
+|ddddddddddddddddddddddddddddddgggggggggggggggggggggggggggggggggsssssssssssssssss|
 --- legenda
-a  texto rgb(110,125,150)  fundo rgb(10,10,18)
-b  texto rgb(0,224,64)  fundo rgb(10,10,18)
-c  texto rgb(10,10,18)  fundo rgb(10,10,18)
-d  texto rgb(255,210,0)  fundo rgb(10,10,18)
+a  texto rgb(255,138,31)  fundo rgb(5,5,5)
+b  texto rgb(246,145,53)  fundo rgb(5,5,5)
+c  texto rgb(232,232,232)  fundo rgb(5,5,5)
+d  texto rgb(109,113,123)  fundo rgb(5,5,5)
+e  texto rgb(5,5,5)  fundo rgb(5,5,5)
+f  texto rgb(238,152,76)  fundo rgb(5,5,5)
+g  texto rgb(96,100,109)  fundo rgb(5,5,5)
+h  texto rgb(213,147,91)  fundo rgb(5,5,5)
+i  texto rgb(198,136,85)  fundo rgb(5,5,5)
+j  texto rgb(190,142,104)  fundo rgb(5,5,5)
+k  texto rgb(175,131,96)  fundo rgb(5,5,5)
+l  texto rgb(153,125,104)  fundo rgb(5,5,5)
+m  texto rgb(133,117,108)  fundo rgb(5,5,5)
+n  texto rgb(127,121,123)  fundo rgb(5,5,5)
+o  texto rgb(121,126,138)  fundo rgb(5,5,5)
+p  texto rgb(237,129,29)  fundo rgb(5,5,5)
+q  texto rgb(216,216,216)  fundo rgb(5,5,5)
+r  texto rgb(220,119,27)  fundo rgb(5,5,5)
+s  texto rgb(83,86,95)  fundo rgb(5,5,5)
+t  texto rgb(202,110,25)  fundo rgb(5,5,5)
+u  texto rgb(200,200,200)  fundo rgb(5,5,5)
+v  texto rgb(185,192,210)  fundo rgb(5,5,5)
+w  texto rgb(104,104,104)  fundo rgb(5,5,5)

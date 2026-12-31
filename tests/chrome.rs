@@ -1,19 +1,22 @@
-//! O cromo do player visto por um terminal (RF-501 a RF-505, RF-513, CLAUDE.md §7).
+//! O cromo do player visto por um terminal (RF-501 a RF-505, RF-513, RF-519, CLAUDE.md §7).
 //!
 //! A matriz da §7: os três tamanhos de referência em truecolor, e o menor deles em cada
 //! profundidade de cor. O marquee no meio da rolagem, o transporte pausado sem cor nenhuma, a
-//! barra de seek no meio da faixa, o tempo restante e o terminal abaixo do mínimo, que ainda não tem modo shade.
+//! barra de seek no meio da faixa em cada família de caracteres, o tempo restante e o terminal
+//! abaixo do mínimo, que ainda não tem modo shade.
 
 mod vt;
 
 use std::time::Duration;
 
 use serde_json::json;
-use xmcli::config::{self, Settings, TimeDisplay};
+use xmcli::config::{self, GlyphStyle, Settings, TimeDisplay};
 use xmcli::ui::chrome::frame::{self, View};
 use xmcli::ui::chrome::marquee;
+use xmcli::ui::shade::Look;
 use xmcli::ui::term::buffer::Buffer;
 use xmcli::ui::term::color::ColorDepth;
+use xmcli::ui::term::paint::Painter;
 use xmcli::ui::transport::Transport;
 
 use vt::{assert_snapshot, depth_label, show};
@@ -37,6 +40,16 @@ fn settings() -> Settings {
 /// O quadro de uma faixa de [`DURATION`] segundos, tocando do começo, com o que `adjust`
 /// mudar na vista.
 fn drawn_with(width: u16, height: u16, adjust: impl FnOnce(&mut View<'_>)) -> Buffer {
+    drawn_in(settings().ui.glyphs, width, height, adjust)
+}
+
+/// O mesmo, na família de caracteres pedida.
+fn drawn_in(
+    style: GlyphStyle,
+    width: u16,
+    height: u16,
+    adjust: impl FnOnce(&mut View<'_>),
+) -> Buffer {
     let settings = settings();
     let title = marquee::text(TITLE, FILE);
     let mut view = View {
@@ -50,7 +63,9 @@ fn drawn_with(width: u16, height: u16, adjust: impl FnOnce(&mut View<'_>)) -> Bu
     };
     adjust(&mut view);
     let mut buffer = Buffer::new(width, height);
-    frame::draw(&mut buffer, &config::theme(&settings), &view);
+    let (theme, glyphs) = (config::theme(&settings), config::glyphs());
+    let look = Look::new(&theme, glyphs.ramp(style), &settings.ui.light);
+    frame::draw(&mut buffer, &look, &view);
     buffer
 }
 
@@ -85,15 +100,15 @@ fn marquee_no_meio_e_no_fim_da_rolagem() {
     // Cinco passos depois da pausa inicial, o título andou cinco caracteres.
     let moving = drawn_with(80, 24, |view| view.elapsed = pause + step * 5);
     assert_snapshot("marquee-rolando-80x24", &show(&moving, depth));
-    // Em 80 colunas o texto tem 22 posições a percorrer. Trinta passos depois da pausa
-    // inicial ele está na pausa final, com o fim encostado no `<<`.
+    // Em 80 colunas o texto tem 24 posições a percorrer. Trinta passos depois da pausa
+    // inicial ele está na pausa final, com o fim à mostra.
     let end = drawn_with(80, 24, |view| view.elapsed = pause + step * 30);
     assert_snapshot("marquee-no-fim-80x24", &show(&end, depth));
 }
 
 #[test]
 fn transporte_pausado_aparece_sem_cor() {
-    // Sem cor, só os parênteses dizem qual botão está ativo.
+    // Sem cor, só os caracteres da borda dizem qual botão está ativo.
     let paused = drawn_with(80, 24, |view| view.transport = Transport::Paused);
     assert_snapshot(
         "transporte-pausado-80x24-mono",
@@ -103,12 +118,63 @@ fn transporte_pausado_aparece_sem_cor() {
 
 #[test]
 fn seek_mostra_a_posicao_na_faixa() {
-    // Um terço da faixa: um terço da barra já tocado, o ponto na cor de destaque.
+    // Um terço da faixa: um terço da barra já tocado, clareando até o ponto.
     let third = drawn_with(80, 24, |view| view.position = DURATION / 3.0);
     assert_snapshot(
         "seek-um-terco-80x24-truecolor",
         &show(&third, ColorDepth::TrueColor),
     );
+}
+
+#[test]
+fn cada_familia_de_caracteres() {
+    let position = DURATION * 2.0 / 3.0;
+    for (style, name) in [
+        (GlyphStyle::Letters, "letras"),
+        (GlyphStyle::Symbols, "simbolos"),
+    ] {
+        let frame = drawn_in(style, 80, 24, |view| view.position = position);
+        assert_snapshot(
+            &format!("{name}-80x24-truecolor"),
+            &show(&frame, ColorDepth::TrueColor),
+        );
+    }
+}
+
+#[test]
+fn nada_some_no_fundo_em_nenhuma_profundidade() {
+    // A luz que recua escurece a cor; ao converter para 16 cores ela não pode virar o fundo.
+    let frame = drawn_with(80, 24, |view| view.position = DURATION / 2.0);
+    for depth in [
+        ColorDepth::Ansi16,
+        ColorDepth::Ansi256,
+        ColorDepth::TrueColor,
+    ] {
+        for cell in frame.cells().iter().filter(|cell| cell.ch != ' ') {
+            assert_ne!(depth.ink(cell.fg), depth.ink(cell.bg), "{depth:?} {cell:?}");
+        }
+    }
+}
+
+#[test]
+fn a_luz_da_moldura_cabe_na_banda_baixa() {
+    /// RNF-07: teto de banda em `--low-bandwidth`, em bytes por segundo.
+    const LOW_BANDWIDTH: usize = 60 * 1_024;
+    let fps = settings().ui.fps_max;
+
+    for (width, height) in SIZES {
+        let mut painter = Painter::new(ColorDepth::TrueColor);
+        let mut at = |frame: u16| {
+            let seconds = f64::from(frame) / f64::from(fps);
+            let drawn = drawn_with(width, height, |view| view.position = seconds);
+            painter.encode(&drawn).len()
+        };
+        // O primeiro quadro pinta a tela inteira; os seguintes, só o que a luz mudou.
+        let first = at(0);
+        let second: usize = (1..=fps).map(&mut at).sum();
+        println!("{width}x{height}: primeiro {first} B, depois {second} B/s");
+        assert!(second < LOW_BANDWIDTH, "{width}x{height}: {second} B/s");
+    }
 }
 
 #[test]

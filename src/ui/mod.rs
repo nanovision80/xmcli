@@ -4,6 +4,7 @@
 //! etapa 6. [`run`] é o laço que junta tudo enquanto a música toca.
 
 pub mod chrome;
+pub mod shade;
 pub mod term;
 pub mod transport;
 
@@ -11,8 +12,9 @@ use std::io;
 use std::time::Instant;
 
 use crate::audio::device::{Command, Playback};
-use crate::config::{Action, Keymap, Settings, Theme, TimeDisplay};
+use crate::config::{Action, GlyphStyle, Glyphs, Keymap, Settings, Theme, TimeDisplay};
 use crate::ui::chrome::frame::View;
+use crate::ui::shade::Look;
 use crate::ui::term::Session;
 use crate::ui::term::buffer::Buffer;
 use crate::ui::term::color::ColorDepth;
@@ -41,8 +43,11 @@ pub struct Setup<'a> {
     pub settings: &'a Settings,
     pub theme: &'a Theme,
     pub keymap: &'a Keymap,
+    pub glyphs: &'a Glyphs,
     /// A profundidade de cor que o terminal aceita (RF-514).
     pub colors: ColorDepth,
+    /// Se o terminal entende UTF-8, sem o que os blocos virariam lixo (RF-519).
+    pub utf8: bool,
 }
 
 /// O terminal nas mãos do player, aberto uma vez para a lista inteira.
@@ -57,6 +62,8 @@ pub struct Screen {
     frame: Buffer,
     /// O modo do display de tempo que o usuário escolheu, que vale para a lista inteira.
     time: TimeDisplay,
+    /// A família de caracteres em uso, que também vale para a lista inteira.
+    glyphs: GlyphStyle,
 }
 
 impl Screen {
@@ -69,7 +76,17 @@ impl Screen {
             pacer: Pacer::new(&setup.settings.ui, setup.colors),
             frame: Buffer::new(width, height),
             time: setup.settings.ui.time_display,
+            glyphs: opening_glyphs(setup.settings.ui.glyphs, setup.utf8),
         })
+    }
+}
+
+/// A família de caracteres com que a tela abre: a configurada, ou símbolos quando ela pede
+/// blocos a um terminal que não os entende.
+fn opening_glyphs(configured: GlyphStyle, utf8: bool) -> GlyphStyle {
+    match configured {
+        GlyphStyle::Blocks if !utf8 => GlyphStyle::Symbols,
+        other => other,
     }
 }
 
@@ -101,7 +118,12 @@ pub fn run(
             duration: playback.duration_seconds,
             time: screen.time,
         };
-        chrome::frame::draw(&mut screen.frame, setup.theme, &view);
+        let look = Look::new(
+            setup.theme,
+            setup.glyphs.ramp(screen.glyphs),
+            &setup.settings.ui.light,
+        );
+        chrome::frame::draw(&mut screen.frame, &look, &view);
 
         let started = Instant::now();
         let bytes = screen
@@ -116,6 +138,7 @@ pub fn run(
             match input {
                 Input::Resized => resized = true,
                 Input::Action(Action::ToggleTime) => screen.time = screen.time.toggled(),
+                Input::Action(Action::CycleGlyphs) => screen.glyphs = screen.glyphs.next(),
                 Input::Action(action) => match transport::press(state, action) {
                     Step::Stay => {}
                     // Fila cheia: o pedido não entrou, e o botão não pode mentir.
@@ -144,5 +167,19 @@ pub fn run(
             screen.frame = Buffer::new(width, height);
             screen.painter.invalidate();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn blocos_so_abrem_em_terminal_utf8() {
+        use GlyphStyle::{Blocks, Letters, Symbols};
+        assert_eq!(opening_glyphs(Blocks, true), Blocks);
+        assert_eq!(opening_glyphs(Blocks, false), Symbols);
+        // As famílias em ASCII servem em qualquer terminal.
+        assert_eq!(opening_glyphs(Letters, false), Letters);
     }
 }

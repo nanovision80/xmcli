@@ -14,7 +14,14 @@
     "level": "warn"
   },
   "ui": {
-    "theme": "classic",
+    "theme": "reef",
+    "glyphs": "blocks",
+    "light": {
+      "far_percent": 45,
+      "ambient_percent": 60,
+      "spot_percent": 45,
+      "cycle_seconds": 24
+    },
     "fps_max": 60,
     "fps_min": 30,
     "max_bytes_per_second": 409600,

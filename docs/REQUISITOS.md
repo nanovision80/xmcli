@@ -147,25 +147,26 @@ contra o tamanho real do arquivo.
 
 ### 3.5 Interface: player estilo Winamp (RF-500)
 
-Regra de ouro: **ASCII de 7 bits (0x20–0x7E) é o modo padrão e sempre suficiente.** Unicode
-(blocos, braille) é um modo opcional de realce, nunca requisito. A cor faz o trabalho pesado.
+Regra de ouro: **ASCII de 7 bits (0x20–0x7E) é sempre suficiente.** Os blocos `░▒▓█` são o
+padrão onde o terminal entende UTF-8; sem isso o player abre em símbolos ASCII, com a mesma
+informação. Nenhum outro Unicode é requisito. A cor faz o trabalho pesado.
 
 #### 3.5.1 Layout
 
 ```
-+------------------------------------------------------------------------------+
-| xmcli  >> SPACE DEBRIS -- by Captain -- greetings to ... <<   [8]  spectrum   |  <- marquee + modo
-+------------------------------------------------------------------------------+
-|                                                                              |
-|                                                                              |
-|                       P A L C O   D E   V I S U A L I Z A C A O              |  <- ocupa toda a
-|                                                                              |     altura livre
-|                                                                              |
-+------------------------------------------------------------------------------+
-| 01:23 / 04:57  |<  >  ||  []  >|      VOL [########----]  BAL [----|----]    |  <- transporte
-| [=================================o------------------------------------]     |  <- barra de seek
-| XM  8ch  44.1kHz  BPM 125  SPD 06  ORD 07/2A  ROW 3C   LOOP  INTERP:cubic    |  <- status
-+------------------------------------------------------------------------------+
+##** xmcli ## SPACE DEBRIS -- by Captain -- greetings to ...  *++==--::..   <- título na borda
+#*                                                                         ..
+*+                                                                         ..
++=         P A L C O   D E   V I S U A L I Z A C A O                       ..   <- ocupa toda a
+==                                                                         ..      altura livre
+=-                                                                         ..
+=+=+====-=-=------:-:-:-::::::.:.:.:...................................  [8]   <- modo do palco
+=-  ### ##    ### ### - ==--:: $$@@%% ==--:: ==--:: ==--::  VOL [::=*#O..] ..   <- relógio,
+--  # #  #  #   # # # - : << . @ |> % : || . : [] . : >> .  BAL [....O...] ..      botões e
+-:  # #  #     ## ### : :::... %%%### :::... :::... :::...                 ..      sliders
+::  # #  #  #   # # # :                                                    ..
+::  ### ###   ### ### . [..::--==+++**##%%@@$$O...................] 04:57  ..   <- seek e duração
+::: XM 8ch 44.1kHz BPM 125 SPD 06 ORD 07/2A ROW 3C LOOP INTERP:cubic ........   <- status na borda
 ```
 
 | ID | Requisito |
@@ -174,7 +175,7 @@ Regra de ouro: **ASCII de 7 bits (0x20–0x7E) é o modo padrão e sempre sufici
 | RF-502 | **Marquee do título**: rolagem horizontal contínua do título do módulo + nome do arquivo, com velocidade independente do tempo de reprodução; pausa ao final e reinicia (comportamento clássico) |
 | RF-503 | **Transporte**: play/pause, stop, faixa anterior/próxima, com estado visual do botão ativo |
 | RF-504 | **Barra de seek** operável por teclado (e por mouse, se `--mouse`), mostrando posição e duração; seek aplica RF-207 |
-| RF-505 | **Display de tempo** alternável entre decorrido e restante |
+| RF-505 | **Display de tempo** em dígitos grandes, alternável entre decorrido e restante, com a duração ao lado da barra de seek |
 | RF-506 | **Sliders** de volume e de balanço/stereo-separation |
 | RF-507 | **Barra de status** com o equivalente tracker do "128 kbps / 44 kHz / stereo" do Winamp: formato, nº de canais, taxa de amostragem, BPM, speed, order/pattern/row, flags (loop, interpolação, filtro) |
 | RF-508 | **Painel de playlist** sobreponível/lateral, com faixa atual destacada, duração por item, shuffle/repeat |
@@ -188,11 +189,12 @@ Regra de ouro: **ASCII de 7 bits (0x20–0x7E) é o modo padrão e sempre sufici
 | RF-516 | **Restauração garantida do terminal** em saída normal, `SIGINT/SIGTERM/SIGHUP` e panic |
 | RF-517 | Temas de paleta (Winamp clássico, ProTracker, ST3, FT2, IT, monocromático âmbar/verde) |
 | RF-518 | `--no-ui` (apenas log) e modo de baixa largura de banda para SSH/tmux |
+| RF-519 | **Linguagem visual única**, para o cromo e para o palco, na estética de [`layout/ASCII_3D-2.html`](../layout/ASCII_3D-2.html): (a) **luz vira caractere** — cada elemento preenchido usa uma sequência do escuro ao claro; (b) três famílias de caracteres, trocáveis por tecla e em `ui.glyphs`: **blocos** (`░▒▓█`, padrão em terminal UTF-8), **símbolos** (ASCII, padrão nos outros) e **letras** (ASCII); (c) **moldura preenchida**, feita dos mesmos caracteres e não de linhas, com um ponto de luz que a percorre no ritmo da música que soa (RF-602); (d) **profundidade por luz** — o que está em uso é claro, o resto recua; (e) fundo quase preto e uma cor de destaque. As cenas do HTML são exemplos da estética, não modos a portar; o brilho em volta dos caracteres não existe em terminal e fica fora |
 
 **Teclas mínimas:** `space` play/pause · `z/x/c/v/b` transporte (padrão Winamp) · `←/→` seek ·
 `↑/↓` volume · `Tab`/`F1..F6` painéis · `Enter` tela cheia · `w` modo shade · `1..9` modo de
 visualização · `n` próximo preset · `r` aleatório/auto-cycle · `s` shuffle · `l` loop ·
-`i` interpolação · `?` ajuda · `q` sair.
+`i` interpolação · `g` símbolos/letras/blocos · `?` ajuda · `q` sair.
 
 #### 3.5.2 Modos de visualização (RF-520)
 
@@ -234,7 +236,7 @@ reimplementar o *modelo*.
 | RF-531 | Framebuffer em ponto flutuante RGB na resolução de células, com **correção de proporção**: a célula do terminal é ≈ 1:2, então o espaço do efeito deve compensar (ou renderizar em 2× na horizontal e reduzir), senão todo círculo vira elipse |
 | RF-532 | **Realimentação com warp**: o quadro anterior é reamostrado com zoom/rotação/deslocamento/ondulação e atenuado — é o que produz os rastros e túneis característicos |
 | RF-533 | Camada de desenho: forma de onda deformada, partículas por canal, campos procedurais (plasma, ruído, interferência), formas geométricas |
-| RF-534 | **Quantização selecionável** para célula: (a) *pixel* — caractere fixo + cor de fundo, imagem lisa; (b) *rampa ASCII* — luminância mapeada em rampa calibrada (`" .,:;irsXA253hMHGS#9B&@"`), cor no primeiro plano, estética clássica; (c) *híbrido* — fundo com a cor média e caractere/frente carregando o detalhe, melhor resolução aparente |
+| RF-534 | **Quantização selecionável** para célula: (a) *pixel* — caractere fixo + cor de fundo, imagem lisa; (b) *rampa* — luminância mapeada na sequência da família de caracteres em uso (RF-519), cor no primeiro plano, estética clássica; (c) *híbrido* — fundo com a cor média e caractere/frente carregando o detalhe, melhor resolução aparente |
 | RF-535 | Dithering opcional (ordenado) para suavizar bandeamento em 16/256 cores |
 | RF-536 | **Presets declarativos** (JSON, validados por schema): parâmetros de warp, paleta, camadas de desenho e as ligações "parâmetro ← sinal musical". Presets são dados, carregáveis de `config/presets/` e de `$XDG_CONFIG_HOME/xmcli/presets/` |
 | RF-537 | Conjunto embutido com no mínimo 12 presets distintos; auto-cycle com blend cruzado; semente aleatória por faixa para variação reprodutível (`--viz-seed`) |
@@ -264,7 +266,7 @@ reimplementar o *modelo*.
 | RF-703 | `--info` imprime metadados em texto e em **JSON** (`--json`) para scripts |
 | RF-704 | `--render`, `--stdout`, `--duration`, `--start-order`, `--subsong`, `--loop N` |
 | RF-705 | `--viz <modo>`, `--viz-cycle`, `--preset`, `--viz-seed`, `--fullscreen`, `--shade`, `--no-fx` |
-| RF-706 | **Configuração compartilhada em JSON como fonte única da verdade** (`config/defaults.json`, `keymap.json`, `palettes.json`, validados por schema), sobreposta por `$XDG_CONFIG_HOME/xmcli/config.json`; precedência CLI > env > usuário > padrão. Resolvida uma vez na inicialização para uma estrutura congelada — nenhum laço quente lê configuração |
+| RF-706 | **Configuração compartilhada em JSON como fonte única da verdade** (`config/defaults.json`, `keymap.json`, `palettes.json`, `glyphs.json`, validados por schema), sobreposta por `$XDG_CONFIG_HOME/xmcli/config.json`; precedência CLI > env > usuário > padrão. Resolvida uma vez na inicialização para uma estrutura congelada — nenhum laço quente lê configuração |
 | RF-707 | Códigos de saída estáveis (0 ok, 1 erro de execução, 2 uso inválido, 3 formato não suportado) |
 | RF-708 | Integração opcional MPRIS (Linux) para teclas de mídia; controle remoto por socket unix (`--ipc`) |
 | RF-709 | Logs em `stderr`, nunca poluindo a TUI; `-v/-vv` |

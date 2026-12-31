@@ -101,6 +101,7 @@ config/
   defaults.json        # padrões de runtime: áudio, UI, palco, limites, orçamentos
   keymap.json          # teclas -> ações            (entra na etapa 5)
   palettes.json        # temas de cor               (entra na etapa 5)
+  glyphs.json          # sequências de caracteres   (entra na etapa 5)
   presets/*.json       # presets de visualização    (entra na etapa 7)
 ```
 
@@ -160,7 +161,7 @@ nomeados, nunca literais no meio da lógica.
 // ui/stage/spectrum.rs  let ramp = " .:-=+*#%@";
 
 // CERTO — um lugar, vindo do JSON, resolvido uma vez.
-// config/defaults.json  ->  settings.stage.ascii_ramp
+// config/glyphs.json  ->  Look::ramp, usado pelo cromo e pelo palco
 ```
 
 ---
@@ -481,7 +482,7 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
       — *`ui/chrome/layout.rs` é função pura de tamanho para regiões, no desenho do RF-500:
       cromo de altura fixa e o palco com o que sobra (RF-501). Abaixo de 80×24, aviso do
       mínimo, até o modo shade da 5.10 ocupar esse lugar. Moldura em ASCII de 7 bits, cores
-      de `config/palettes.json` (tema `classic`, escolhido em `ui.theme`). O laço
+      de `config/palettes.json` (tema escolhido em `ui.theme`). O laço
       (`ui::run`) desenha no ritmo do `Pacer`, junta os avisos de tamanho e sai no `quit` ou
       no fim da música; só sobe com a saída num terminal. Vieram antes, em commits próprios, a
       reprodução numa linha controlável (com a fila de comandos da 2.6) e o keymap da 5.8.
@@ -524,7 +525,8 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
       duração —, para os botões não pularem. `ui/chrome/time.rs` é a formatação de tempo
       única do programa: o anúncio da faixa e o fim do render no `main.rs` usam a mesma.*
 - [ ] 5.6 Sliders de volume e de balanço/separação estéreo (RF-506)
-- [ ] 5.7 Barra de status com o equivalente tracker do rodapé do Winamp (RF-507)
+- [ ] 5.7 Barra de status com o equivalente tracker do rodapé do Winamp (RF-507), aberta na
+      borda de baixo como o título na de cima
 - [ ] 5.8 Teclas vindas de `keymap.json` → ações; overlay de ajuda
       — *adiantado em parte para a 5.1, cujo laço precisa de saída: `config/keymap.json`
       (validado no build, como o `defaults.json`), o leitor de teclas e a ação `quit` em `q` e
@@ -534,6 +536,20 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
 - [ ] 5.9 Playlist: `.m3u`, shuffle, repeat, painel com faixa atual (RF-508, RF-702)
 - [ ] 5.10 Modo **shade** de uma linha (RF-511)
 - [ ] 5.11 Temas de paleta (RF-517) e `--no-ui` (RF-518)
+- [x] 5.12 Linguagem visual do player (RF-519), na estética de `layout/ASCII_3D-2.html`
+      — *feita antes da 5.6 para que sliders e status já nasçam nela. `ui/shade.rs` é o único
+      lugar que transforma luz em caractere e em cor; as sequências vêm de
+      `config/glyphs.json`, e `g` troca entre símbolos, letras e blocos. A luz anda em
+      degraus, para células vizinhas dividirem a mesma cor e o SGR coalescer, e nunca desce de
+      `ui.light.far_percent`: abaixo disso o que recua some em 16 cores.
+      `ui/chrome/border.rs` faz da moldura uma superfície preenchida, com luz ambiente e um
+      ponto quente que dá a volta em `ui.light.cycle_seconds` de música: pausar o congela, e
+      ele custa uns 4 KB/s em 200×60. O título passou para dentro da borda de cima, o que pagou
+      as cinco linhas do relógio de dígitos grandes (`digits.rs`) sem tirar altura do palco. Os
+      botões viraram teclas em relevo, e o ativo se distingue pelos caracteres claros da borda,
+      não mais por parênteses. O padrão passou ao tema `reef`; `classic` continua. A família
+      padrão é a de blocos, escolhida pelo resultado na tela; `ui/term/charset.rs` lê a
+      localidade e, sem UTF-8, abre em símbolos.*
 
 > **Marco (F1):** player usável em 80×24, sincronismo < 16 ms, terminal sempre restaurado.
 
@@ -542,7 +558,8 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
 
 - [ ] 6.1 Abstração do palco: framebuffer `f32` RGB com **correção de proporção da célula**
       (RF-531) — sem isso, todo círculo vira elipse
-- [ ] 6.2 Quantizadores: *pixel*, *rampa ASCII* e *híbrido* (RF-534)
+- [ ] 6.2 Quantizadores: *pixel*, *rampa* e *híbrido* (RF-534), com contorno e profundidade
+      sobre `ui/shade.rs` (RF-519), para o palco e o cromo falarem a mesma língua
 - [ ] 6.3 Dithering ordenado para 16/256 cores (RF-535)
 - [ ] 6.4 Espectro: FFT, escala logarítmica, bandas por oitava, picos em queda (RF-522)
 - [ ] 6.5 Osciloscópio com **trigger em cruzamento de zero**; mono, estéreo e X/Y (RF-523)

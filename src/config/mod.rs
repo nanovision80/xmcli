@@ -15,10 +15,14 @@ mod keymap;
 /// Temas de cor (RF-517); compartilhado com `build.rs`.
 mod palette;
 
+/// Sequências de caracteres do escuro ao claro (RF-519); compartilhado com `build.rs`.
+mod glyphs;
+
+pub use glyphs::{Glyphs, Ramp};
 pub use keymap::{Action, Key, KeyCode, Keymap, KeymapError, parse_key};
 pub use palette::{Color, Theme};
 
-pub use settings::{LogLevel, Marquee, OutOfRange, Settings, TimeDisplay, Ui};
+pub use settings::{GlyphStyle, Light, LogLevel, Marquee, OutOfRange, Settings, TimeDisplay, Ui};
 
 use std::path::{Path, PathBuf};
 
@@ -33,6 +37,9 @@ const KEYMAP_JSON: &str = include_str!("../../config/keymap.json");
 
 /// Temas de cor. Validados em tempo de compilação por `build.rs`.
 const PALETTES_JSON: &str = include_str!("../../config/palettes.json");
+
+/// Sequências de caracteres. Validadas em tempo de compilação por `build.rs`.
+const GLYPHS_JSON: &str = include_str!("../../config/glyphs.json");
 
 /// Nome da aplicação, usado para localizar o diretório de configuração do usuário.
 const APP_NAME: &str = "xmcli";
@@ -135,6 +142,23 @@ pub fn theme(settings: &Settings) -> Theme {
 fn palettes() -> palette::Palettes {
     serde_json::from_str(PALETTES_JSON)
         .expect("config/palettes.json é validado em tempo de compilação por build.rs")
+}
+
+/// As sequências de caracteres de todas as famílias.
+pub fn glyphs() -> Glyphs {
+    serde_json::from_str(GLYPHS_JSON)
+        .expect("config/glyphs.json é validado em tempo de compilação por build.rs")
+}
+
+impl Glyphs {
+    /// A sequência de uma família.
+    pub fn ramp(&self, style: GlyphStyle) -> &Ramp {
+        match style {
+            GlyphStyle::Symbols => &self.symbols,
+            GlyphStyle::Letters => &self.letters,
+            GlyphStyle::Blocks => &self.blocks,
+        }
+    }
 }
 
 /// As teclas padrão, resolvidas para consulta.
@@ -371,7 +395,40 @@ mod tests {
     #[test]
     fn o_tema_padrao_existe() {
         let settings = resolved(None, &[], json!({}));
-        assert_eq!(theme(&settings), palettes()["classic"]);
+        assert_eq!(theme(&settings), palettes()["reef"]);
+    }
+
+    #[test]
+    fn so_a_familia_de_blocos_sai_do_ascii() {
+        let glyphs = glyphs();
+        let ascii = |style| glyphs.ramp(style).chars().iter().all(char::is_ascii);
+        assert!(ascii(GlyphStyle::Symbols));
+        assert!(ascii(GlyphStyle::Letters));
+        assert!(!ascii(GlyphStyle::Blocks));
+    }
+
+    #[test]
+    fn sequencia_que_nao_ocupa_uma_celula_por_caractere_e_recusada() {
+        for bad in ["", "#", ". #", ".\u{1b}#", ".漢#", ".é#"] {
+            assert!(
+                serde_json::from_value::<Ramp>(json!(bad)).is_err(),
+                "{bad:?} deveria ser recusada"
+            );
+        }
+    }
+
+    #[test]
+    fn luz_de_fundo_escura_demais_e_recusada() {
+        let error = resolve(
+            None,
+            env(&[]),
+            &json!({"ui": {"light": {"far_percent": 5}}}),
+        )
+        .expect_err("abaixo do mínimo o texto some");
+        assert!(
+            matches!(error, ConfigError::OutOfRange(_)),
+            "obtido: {error}"
+        );
     }
 
     #[test]

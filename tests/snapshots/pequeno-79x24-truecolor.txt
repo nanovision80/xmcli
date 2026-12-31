@@ -50,5 +50,5 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 --- legenda
-a  texto rgb(0,224,64)  fundo rgb(10,10,18)
-b  texto rgb(10,10,18)  fundo rgb(10,10,18)
+a  texto rgb(232,232,232)  fundo rgb(5,5,5)
+b  texto rgb(5,5,5)  fundo rgb(5,5,5)

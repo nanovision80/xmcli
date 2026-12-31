@@ -61,6 +61,12 @@ const MARQUEE_PAUSE_MAX_MS: u16 = 10_000;
 /// Maior passo de seek aceito, em segundos. Mais que isso a tecla pula a música inteira.
 const SEEK_STEP_MAX_SECONDS: u16 = 600;
 
+/// Menor luz aceita para o que recua, em %. Abaixo disso o texto some no fundo em 16 cores.
+const FAR_LIGHT_MIN_PERCENT: u8 = 30;
+
+/// Volta mais lenta aceita para a luz da moldura, em segundos. Mais que isso ela parece parada.
+const LIGHT_CYCLE_MAX_SECONDS: u16 = 600;
+
 /// Maior percentual aceito; o menor é 1, porque zero anularia o que o percentual mede.
 const PERCENT_MAX: u8 = 100;
 
@@ -128,6 +134,9 @@ pub struct Log {
 pub struct Ui {
     /// Nome do tema de cores, uma das entradas de `config/palettes.json` (RF-517).
     pub theme: String,
+    /// Família de caracteres com que a interface abre (RF-519).
+    pub glyphs: GlyphStyle,
+    pub light: Light,
     /// Taxa de quadros que o pacing busca quando o terminal acompanha.
     pub fps_max: u16,
     /// Taxa abaixo da qual o quadro está caro demais e a cor desce um degrau.
@@ -152,6 +161,44 @@ pub struct Ui {
     pub seek_step_seconds: u16,
     /// O que o display de tempo mostra ao abrir (RF-505).
     pub time_display: TimeDisplay,
+}
+
+/// A luz que ilumina o player (RF-519).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Light {
+    /// Quanto da cor, em %, sobra no que está mais longe: botão parado, trecho da faixa que
+    /// ainda não tocou, moldura no canto oposto à luz ambiente.
+    pub far_percent: u8,
+    /// Luz ambiente da moldura no canto superior esquerdo, em %; cai até o canto oposto.
+    pub ambient_percent: u8,
+    /// Alcance do ponto de luz que percorre a moldura, em % da largura da tela.
+    pub spot_percent: u8,
+    /// Quanto de música o ponto de luz leva para dar a volta na moldura, em segundos.
+    pub cycle_seconds: u16,
+}
+
+/// Família de caracteres que desenha a luz; as sequências estão em `config/glyphs.json`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GlyphStyle {
+    /// Pontuação e sinais, em ASCII.
+    Symbols,
+    /// Letras, em ASCII.
+    Letters,
+    /// Blocos de preenchimento, fora do ASCII: só em terminal UTF-8 (§3.5 dos requisitos).
+    Blocks,
+}
+
+impl GlyphStyle {
+    /// A família seguinte, voltando à primeira depois da última.
+    pub fn next(self) -> Self {
+        match self {
+            Self::Symbols => Self::Letters,
+            Self::Letters => Self::Blocks,
+            Self::Blocks => Self::Symbols,
+        }
+    }
 }
 
 /// O que o display de tempo do transporte mostra.
@@ -277,6 +324,30 @@ impl Ui {
             u64::from(self.throughput_headroom_percent),
             1,
             u64::from(PERCENT_MAX),
+        )?;
+        check_range(
+            "ui.light.far_percent",
+            u64::from(self.light.far_percent),
+            u64::from(FAR_LIGHT_MIN_PERCENT),
+            u64::from(PERCENT_MAX),
+        )?;
+        check_range(
+            "ui.light.ambient_percent",
+            u64::from(self.light.ambient_percent),
+            0,
+            u64::from(PERCENT_MAX),
+        )?;
+        check_range(
+            "ui.light.spot_percent",
+            u64::from(self.light.spot_percent),
+            1,
+            u64::from(PERCENT_MAX),
+        )?;
+        check_range(
+            "ui.light.cycle_seconds",
+            u64::from(self.light.cycle_seconds),
+            1,
+            u64::from(LIGHT_CYCLE_MAX_SECONDS),
         )?;
         check_range(
             "ui.recover_frames",

@@ -1,56 +1,68 @@
 80x24 256
 --- texto
-|+------------------------------------------------------------------------------+|
-|| xmcli  >> Space Debris by Captain of Image, 1991. Greetings to all tracke << ||
-|+------------------------------------------------------------------------------+|
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-||                                                                              ||
-|+------------------------------------------------------------------------------+|
-||  00:00 / 04:57  |<  (>)  ||   []   >|                                        ||
-|| [o-------------------------------------------------------------------------] ||
-||                                                                              ||
-|+------------------------------------------------------------------------------+|
+|████ xmcli ██ Space Debris by Captain of Image, 1991. Greetings to all trac ▒░▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░▒|
+|██                                                                            ▒░|
+|██                                                                            ░░|
+|██                                                                            ░░|
+|██                                                                            ░░|
+|█▓                                                                            ░░|
+|▓█                                                                            ░░|
+|▓▓                                                                            ░░|
+|▒▓                                                                            ░░|
+|▓▒                                                                            ░░|
+|▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+|▒▒     ███ ███   ███ ███ ░ ▒▒▒░░░ ██████ ▒▒▒░░░ ▒▒▒░░░ ▒▒▒░░░                 ░░|
+|▒▒     █ █ █ █ █ █ █ █ █ ▒ ▒ << ░ █ |> ▓ ▒ || ░ ▒ [] ░ ▒ >> ░                 ░░|
+|▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░                 ░░|
+|▒▒     █ █ █ █ █ █ █ █ █ ▒                                                    ░░|
+|▒░     ▓▓▓ ▓▓▓   ▓▓▓ ▓▓▓ ░ [O░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 04:57 ░░|
+|░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
 --- cores
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|acbbbbbbbbbbbbbbcbbbbbdddbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccca|
-|acbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbca|
-|acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaabbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddd|
+|aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
+|bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|ggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|ggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|ggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|hheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|hheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|iieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|iieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff|
+|dddddjjjjjjjjjjjjjdddddddddddddddddddddddddddddddddfffffffffffffffffffffffffffff|
+|jjeeeeeccceccceeecccecccedejjdddfeaaaaaaejjdddfejjdddfejjdddfeeeeeeeeeeeeeeeeeff|
+|jjeeeeekekekekekekekekekededeccefeaeaaeledeccefedeccefedeccefeeeeeeeeeeeeeeeeemm|
+|jjeeeeekekekekeeekekekekedeffffmmealllnneffffmmeffffmmeffffmmeeeeeeeeeeeeeeeeemm|
+|jjeeeeeoeoeoeoeoeoeoeoeoedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeemm|
+|jdeeeeeoooeoooeeeoooeoooedeoammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmoepppppemm|
+|ddddddddddddddddddddddddddddddfffffffffffffffffffffffffffffffffmmmmmmmmmmmmmmmmm|
 --- legenda
-a  texto idx(66)  fundo idx(232)
-b  texto idx(41)  fundo idx(232)
-c  texto idx(232)  fundo idx(232)
-d  texto idx(220)  fundo idx(232)
+a  texto idx(208)  fundo idx(232)
+b  texto idx(209)  fundo idx(232)
+c  texto idx(254)  fundo idx(232)
+d  texto idx(243)  fundo idx(232)
+e  texto idx(232)  fundo idx(232)
+f  texto idx(241)  fundo idx(232)
+g  texto idx(173)  fundo idx(232)
+h  texto idx(137)  fundo idx(232)
+i  texto idx(101)  fundo idx(232)
+j  texto idx(244)  fundo idx(232)
+k  texto idx(188)  fundo idx(232)
+l  texto idx(172)  fundo idx(232)
+m  texto idx(240)  fundo idx(232)
+n  texto idx(166)  fundo idx(232)
+o  texto idx(251)  fundo idx(232)
+p  texto idx(242)  fundo idx(232)

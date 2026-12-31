@@ -16,6 +16,12 @@ mod keymap {
     include!("src/config/keymap.rs");
 }
 
+// Idem: quem percorre as sequências é a interface.
+#[allow(dead_code)]
+mod glyphs {
+    include!("src/config/glyphs.rs");
+}
+
 /// Padrões do projeto, a fonte única da verdade dos valores (CLAUDE.md §4).
 const DEFAULTS_PATH: &str = "config/defaults.json";
 
@@ -24,6 +30,9 @@ const KEYMAP_PATH: &str = "config/keymap.json";
 
 /// Temas de cor (RF-517).
 const PALETTES_PATH: &str = "config/palettes.json";
+
+/// Sequências de caracteres (RF-519).
+const GLYPHS_PATH: &str = "config/glyphs.json";
 
 fn main() {
     println!("cargo::rerun-if-changed={DEFAULTS_PATH}");
@@ -60,5 +69,13 @@ fn main() {
             "{DEFAULTS_PATH} escolhe o tema \"{}\", que não existe em {PALETTES_PATH}",
             settings.ui.theme
         );
+    }
+
+    println!("cargo::rerun-if-changed={GLYPHS_PATH}");
+    println!("cargo::rerun-if-changed=src/config/glyphs.rs");
+    let raw = std::fs::read_to_string(GLYPHS_PATH)
+        .unwrap_or_else(|error| panic!("não foi possível ler {GLYPHS_PATH}: {error}"));
+    if let Err(error) = serde_json::from_str::<glyphs::Glyphs>(&raw) {
+        panic!("{GLYPHS_PATH} não corresponde às famílias de caracteres: {error}");
     }
 }

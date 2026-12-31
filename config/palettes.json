@@ -1,4 +1,10 @@
 {
+  "reef": {
+    "background": "#050505",
+    "frame": "#b9c0d2",
+    "text": "#e8e8e8",
+    "active": "#ff8a1f"
+  },
   "classic": {
     "background": "#0a0a12",
     "frame": "#6e7d96",

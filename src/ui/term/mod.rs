@@ -20,6 +20,7 @@
 //! decide. Teclas e mudança de tamanho chegam por [`input`].
 
 pub mod buffer;
+pub mod charset;
 pub mod color;
 pub mod input;
 pub mod pace;

@@ -9,5 +9,6 @@
   "b": "next",
   "right": "seek_forward",
   "left": "seek_backward",
-  "t": "toggle_time"
+  "t": "toggle_time",
+  "g": "cycle_glyphs"
 }

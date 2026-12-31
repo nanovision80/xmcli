@@ -1,37 +1,37 @@
-//! A moldura do player, o cabeçalho e o aviso de terminal pequeno.
+//! O quadro do player: moldura, título, relógio, botões e seek, e o aviso de terminal pequeno.
 //!
-//! Em ASCII de 7 bits, porque é o modo padrão e sempre suficiente (§3.5 dos requisitos): a
-//! moldura precisa aparecer inteira em qualquer terminal, com qualquer fonte.
+//! Na linguagem do RF-519: a luz diz o que está em uso. Só a família de blocos sai do ASCII de
+//! 7 bits, que é sempre suficiente (§3.5 dos requisitos).
 
 use std::time::Duration;
 
-use crate::config::{Marquee, Theme, TimeDisplay};
+use crate::config::{Color, Marquee, TimeDisplay};
 use crate::ui::chrome::layout::{Layout, MIN_HEIGHT, MIN_WIDTH, Rect, layout};
-use crate::ui::chrome::{marquee, seek, time, transport};
+use crate::ui::chrome::seek::Spot;
+use crate::ui::chrome::{border, digits, marquee, seek, time, transport};
+use crate::ui::shade::{FAR, Look, NEAR};
 use crate::ui::term::buffer::{Buffer, Cell};
 use crate::ui::term::color::Rgb;
 use crate::ui::transport::Transport;
 
-/// Canto e cruzamento de linhas da moldura.
-const CORNER: char = '+';
-/// Linha horizontal da moldura.
-const HORIZONTAL: char = '-';
-/// Linha vertical da moldura.
-const VERTICAL: char = '|';
+/// O nome do programa, aberto na borda de cima.
+const NAME: &str = " xmcli ";
+// É ASCII, então cada byte é uma célula.
+const NAME_WIDTH: u16 = NAME.len() as u16;
+/// Trecho de moldura antes do nome, entre ele e o título, e o mínimo depois do título.
+const BEFORE_NAME: u16 = 2;
+const BEFORE_TITLE: u16 = 2;
+const AFTER_TITLE: u16 = 2;
+/// Espaço em cada lado do título, para ele não encostar na moldura.
+const TITLE_MARGIN: u16 = 1;
 
-/// O que vem antes do título no cabeçalho, como no desenho do RF-500.
-const HEADER_PREFIX: &str = " xmcli  >> ";
-/// O que fecha o título no cabeçalho.
-const HEADER_SUFFIX: &str = " << ";
-/// Espaço entre a moldura e o que as linhas de baixo mostram.
-const MARGIN: u16 = 1;
-/// Espaço entre o tempo e os botões do transporte, como no desenho do RF-500.
-const TIME_GAP: usize = 1;
-// Os dois são ASCII, então cada byte é uma célula.
-const PREFIX_WIDTH: u16 = HEADER_PREFIX.len() as u16;
-const SUFFIX_WIDTH: u16 = HEADER_SUFFIX.len() as u16;
+/// Luz da base dos dígitos do relógio; o topo fica em [`NEAR`].
+const CLOCK_BASE_LIGHT: f32 = 0.7;
 
-/// O que o quadro mostra além do tema.
+/// Espaço entre a barra de seek e a duração.
+const DURATION_GAP: u16 = 1;
+
+/// O que o quadro mostra, seja qual for o visual.
 pub struct View<'a> {
     /// O título que o marquee rola: título do módulo e nome do arquivo (RF-502).
     pub title: &'a str,
@@ -47,69 +47,32 @@ pub struct View<'a> {
     pub time: TimeDisplay,
 }
 
-/// Desenha o quadro inteiro do cromo: fundo, moldura, cabeçalho e, se o terminal for pequeno,
-/// o aviso.
+/// Desenha o quadro inteiro do cromo: fundo, moldura e o que ela cerca ou, se o terminal for
+/// pequeno, o aviso.
 ///
 /// Pinta todas as células, de modo que o quadro anterior não precisa ser apagado antes.
-pub fn draw(frame: &mut Buffer, theme: &Theme, view: &View) {
-    let background = Rgb::from(theme.background);
-    let blank = Cell {
-        ch: ' ',
-        fg: background,
-        bg: background,
-    };
-    fill(frame, blank);
+pub fn draw(frame: &mut Buffer, look: &Look, view: &View) {
+    let background = Rgb::from(look.theme.background);
+    fill(
+        frame,
+        Cell {
+            ch: ' ',
+            fg: background,
+            bg: background,
+        },
+    );
 
-    let border = Cell {
-        ch: HORIZONTAL,
-        fg: Rgb::from(theme.frame),
-        bg: background,
-    };
-    let text = Cell {
-        fg: Rgb::from(theme.text),
-        ..blank
-    };
-    match layout(frame.width(), frame.height()) {
+    let pens = Pens::new(look);
+    let clock = time::display(view.time, view.position, view.duration);
+    // Um punhado de caracteres de no máximo três colunas.
+    let clock_width = digits::width(&clock) as u16;
+    match layout(frame.width(), frame.height(), clock_width) {
         Layout::Full(regions) => {
-            header(frame, regions.header, view, text);
-            let active = Cell {
-                fg: Rgb::from(theme.active),
-                ..text
-            };
-            let clock = time::display(view.time, view.position, view.duration);
-            write(
-                frame,
-                regions.transport.x + MARGIN,
-                regions.transport.y,
-                &clock,
-                text,
-            );
-            // Os botões começam depois da maior largura que o tempo pode ter nesta faixa.
-            let after = MARGIN as usize + time::width(view.duration) + TIME_GAP;
-            let buttons_rect = Rect {
-                x: regions.transport.x.saturating_add(after as u16),
-                ..regions.transport
-            };
-            buttons(frame, buttons_rect, view.transport, text, active);
-            seek_bar(frame, regions.seek, view, text, active);
-            // Uma linha de moldura acima de cada parte, e a última embaixo de tudo.
-            let last = frame.height() - 1;
-            for y in [
-                regions.header.y - 1,
-                regions.stage.y - 1,
-                regions.transport.y - 1,
-                last,
-            ] {
-                horizontal(frame, y, border);
-            }
-            for rect in [regions.header, regions.stage, regions.transport] {
-                sides(frame, rect, border);
-            }
-            let bottom = Rect {
-                height: regions.status.y - regions.transport.y + 1,
-                ..regions.transport
-            };
-            sides(frame, bottom, border);
+            border::draw(frame, look, &regions, view.position);
+            title(frame, regions.title, view, &pens);
+            big_clock(frame, regions.clock, look, &clock);
+            buttons(frame, regions.buttons, look, view.transport, &pens);
+            seek_bar(frame, regions.seek, look, view, &pens);
         }
         Layout::TooSmall => {
             let message = format!(
@@ -117,48 +80,131 @@ pub fn draw(frame: &mut Buffer, theme: &Theme, view: &View) {
                 frame.width(),
                 frame.height()
             );
-            write(frame, 0, 0, &message, text);
+            write(frame, 0, 0, &message, pens.text);
         }
     }
 }
 
-/// O cabeçalho: o nome do programa e o título rolando entre `>>` e `<<`.
-fn header(frame: &mut Buffer, rect: Rect, view: &View, style: Cell) {
-    let window = usize::from(rect.width.saturating_sub(PREFIX_WIDTH + SUFFIX_WIDTH));
-    let len = view.title.chars().count();
-    let hidden = marquee::offset(len, window, view.elapsed, view.marquee);
-    let visible: String = view.title.chars().skip(hidden).take(window).collect();
-
-    write(frame, rect.x, rect.y, HEADER_PREFIX, style);
-    write(frame, rect.x + PREFIX_WIDTH, rect.y, &visible, style);
-    // `window` saiu de `rect.width`, que é u16.
-    let close = rect.x + PREFIX_WIDTH + window as u16;
-    write(frame, close, rect.y, HEADER_SUFFIX, style);
+/// As cores do cromo que não dependem da posição na tela.
+struct Pens {
+    text: Cell,
+    /// Texto que recua: o que não é o estado atual.
+    dim: Cell,
+    active: Cell,
 }
 
-/// Os botões do transporte, com o do estado atual na cor de destaque.
-fn buttons(frame: &mut Buffer, rect: Rect, state: Transport, idle: Cell, active: Cell) {
-    let mut x = rect.x;
-    for piece in transport::buttons(state) {
-        let style = if piece.active { active } else { idle };
-        write(frame, x, rect.y, &piece.text, style);
-        // Os botões são ASCII: cada byte é uma célula.
-        x = x.saturating_add(piece.text.len() as u16);
+impl Pens {
+    fn new(look: &Look) -> Self {
+        let pen = |color: Color, light| Cell {
+            ch: ' ',
+            fg: look.lit(Rgb::from(color), light),
+            bg: Rgb::from(look.theme.background),
+        };
+        Self {
+            text: pen(look.theme.text, NEAR),
+            dim: pen(look.theme.text, FAR),
+            active: pen(look.theme.active, NEAR),
+        }
     }
 }
 
-/// A barra de seek, com o ponto atual na cor de destaque e um espaço de margem de cada lado.
-fn seek_bar(frame: &mut Buffer, rect: Rect, view: &View, style: Cell, knob: Cell) {
-    let width = usize::from(rect.width.saturating_sub(MARGIN + MARGIN));
-    let Some(bar) = seek::bar(width, view.position, view.duration) else {
+/// O nome do programa e o título, abertos na borda de cima. A moldura continua depois do
+/// título curto; o longo rola (RF-502).
+fn title(frame: &mut Buffer, rect: Rect, view: &View, pens: &Pens) {
+    let name = rect.x + BEFORE_NAME;
+    write(frame, name, rect.y, NAME, pens.active);
+
+    let left = name + NAME_WIDTH + BEFORE_TITLE;
+    let end = rect.x + rect.width - AFTER_TITLE;
+    let window = usize::from(end.saturating_sub(left + TITLE_MARGIN * 2));
+    let len = view.title.chars().count();
+    let hidden = marquee::offset(len, window, view.elapsed, view.marquee);
+    let visible = view.title.chars().skip(hidden).take(window);
+    let framed: String = std::iter::once(' ')
+        .chain(visible)
+        .chain(std::iter::once(' '))
+        .collect();
+    write(frame, left, rect.y, &framed, pens.text);
+}
+
+/// O tempo em dígitos grandes, iluminados de cima.
+fn big_clock(frame: &mut Buffer, rect: Rect, look: &Look, clock: &str) {
+    let color = Rgb::from(look.theme.text);
+    for (x, y) in digits::cells(clock) {
+        let depth = f32::from(y) / f32::from(digits::HEIGHT - 1);
+        let light = NEAR - (NEAR - CLOCK_BASE_LIGHT) * depth;
+        let cell = Cell {
+            ch: look.glyph(light),
+            fg: look.lit(color, light),
+            bg: Rgb::from(look.theme.background),
+        };
+        frame.set(rect.x + x, rect.y + y, cell);
+    }
+}
+
+/// Os botões do transporte. O do estado atual acende; os outros recuam.
+fn buttons(frame: &mut Buffer, rect: Rect, look: &Look, state: Transport, pens: &Pens) {
+    use transport::{BUTTON_GAP, BUTTON_HEIGHT, BUTTON_WIDTH, BUTTONS, LABEL_X, LABEL_Y};
+
+    let mut left = rect.x;
+    for (label, shows) in BUTTONS {
+        let active = shows == Some(state);
+        let color = Rgb::from(if active {
+            look.theme.active
+        } else {
+            look.theme.frame
+        });
+        for y in 0..BUTTON_HEIGHT {
+            for x in 0..BUTTON_WIDTH {
+                if let Some(light) = transport::edge_light(x, y, active) {
+                    let cell = Cell {
+                        ch: look.glyph(light),
+                        fg: look.lit(color, light),
+                        ..pens.text
+                    };
+                    frame.set(left + x, rect.y + y, cell);
+                }
+            }
+        }
+        let pen = if active { pens.active } else { pens.text };
+        write(frame, left + LABEL_X, rect.y + LABEL_Y, label, pen);
+        left = left.saturating_add(BUTTON_WIDTH + BUTTON_GAP);
+    }
+}
+
+/// A barra de seek e a duração: um rastro que clareia até o ponto atual, e o que falta ao
+/// longe.
+fn seek_bar(frame: &mut Buffer, rect: Rect, look: &Look, view: &View, pens: &Pens) {
+    let duration = time::clock(view.duration);
+    // `mm:ss` é ASCII e curto.
+    let duration_width = duration.len() as u16;
+    let width = rect.width.saturating_sub(DURATION_GAP + duration_width);
+    let Some(bar) = seek::bar(usize::from(width), view.position, view.duration) else {
         return;
     };
-    let x = rect.x + MARGIN;
-    write(frame, x, rect.y, &bar.text, style);
-    // A barra é ASCII e cabe na região, que tem largura u16.
-    let knob_x = x + bar.knob as u16;
-    let ch = frame.get(knob_x, rect.y).map_or(' ', |cell| cell.ch);
-    frame.set(knob_x, rect.y, Cell { ch, ..knob });
+    let active = Rgb::from(look.theme.active);
+    let rail = Rgb::from(look.theme.frame);
+    for (x, spot) in (rect.x..).zip(bar) {
+        let (ch, fg) = match spot {
+            Spot::Edge(ch) => (ch, look.lit(rail, NEAR)),
+            Spot::Played(light) => (look.glyph(light), look.lit(active, light)),
+            Spot::Knob => (seek::KNOB, look.lit(active, NEAR)),
+            Spot::Ahead => (look.glyph(FAR), look.lit(rail, FAR)),
+        };
+        let cell = Cell {
+            ch,
+            fg,
+            ..pens.text
+        };
+        frame.set(x, rect.y, cell);
+    }
+    write(
+        frame,
+        rect.x + width + DURATION_GAP,
+        rect.y,
+        &duration,
+        pens.dim,
+    );
 }
 
 fn fill(frame: &mut Buffer, cell: Cell) {
@@ -166,31 +212,6 @@ fn fill(frame: &mut Buffer, cell: Cell) {
         for x in 0..frame.width() {
             frame.set(x, y, cell);
         }
-    }
-}
-
-/// Uma linha de moldura de ponta a ponta, com cantos nas pontas.
-fn horizontal(frame: &mut Buffer, y: u16, border: Cell) {
-    for x in 0..frame.width() {
-        frame.set(x, y, border);
-    }
-    let corner = Cell {
-        ch: CORNER,
-        ..border
-    };
-    frame.set(0, y, corner);
-    frame.set(frame.width() - 1, y, corner);
-}
-
-/// As laterais da moldura ao lado de uma região.
-fn sides(frame: &mut Buffer, rect: Rect, border: Cell) {
-    let side = Cell {
-        ch: VERTICAL,
-        ..border
-    };
-    for y in rect.y..rect.y + rect.height {
-        frame.set(rect.x - 1, y, side);
-        frame.set(rect.x + rect.width, y, side);
     }
 }
 

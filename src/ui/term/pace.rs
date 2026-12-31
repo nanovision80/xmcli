@@ -154,7 +154,7 @@ impl Pacer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::{Marquee, TimeDisplay};
+    use crate::config::{GlyphStyle, Light, Marquee, TimeDisplay};
 
     /// Um `write` que o buffer do sistema absorveu na hora.
     const FAST: Duration = Duration::from_micros(10);
@@ -162,6 +162,13 @@ mod tests {
     fn ui() -> Ui {
         Ui {
             theme: String::new(),
+            glyphs: GlyphStyle::Symbols,
+            light: Light {
+                far_percent: 45,
+                ambient_percent: 60,
+                spot_percent: 45,
+                cycle_seconds: 24,
+            },
             fps_max: 60,
             fps_min: 30,
             max_bytes_per_second: 300_000,

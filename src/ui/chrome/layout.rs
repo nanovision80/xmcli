@@ -1,39 +1,41 @@
 //! Onde fica cada parte do player, dado o tamanho do terminal (RF-501, RF-513).
 //!
-//! O desenho segue o do RF-500: cabeçalho em cima, palco no meio com toda a altura que
-//! sobra, e embaixo transporte, barra de seek e status, cada parte separada por uma linha de
-//! moldura.
+//! O desenho segue o do RF-500. O título mora dentro da borda de cima — e o status vai morar
+//! na de baixo —, para a moldura não custar altura ao palco:
 //!
 //! ```text
-//! +------------------------------------------+
-//! | cabeçalho                                |
-//! +------------------------------------------+
-//! | palco                                    |
-//! +------------------------------------------+
-//! | transporte                               |
-//! | seek                                     |
-//! | status                                   |
-//! +------------------------------------------+
+//! ##### título ###############################
+//! ##                                        ##
+//! ##                 palco                  ##
+//! ##                                        ##
+//! ############################################
+//! ## relógio # botões                       ##
+//! ##         #                              ##
+//! ##         # seek                         ##
+//! ############################################
 //! ```
 //!
 //! O cromo tem altura fixa; o que muda com o terminal é o palco. Abaixo do mínimo não há
 //! layout que sirva, e o player cai para o modo de uma linha (RF-511, etapa 5.10).
 
+use crate::ui::chrome::digits;
+use crate::ui::chrome::transport::BUTTON_HEIGHT;
+
 /// Menor terminal em que o player completo funciona (RF-513).
 pub const MIN_WIDTH: u16 = 80;
 pub const MIN_HEIGHT: u16 = 24;
 
-/// Largura da moldura em cada lado.
+/// Largura da moldura em cada lado: duas colunas têm a espessura visual de uma linha.
+pub const SIDE: u16 = 2;
+
+/// Altura da moldura em cima, embaixo e entre o palco e os controles.
 const EDGE: u16 = 1;
 
-/// Linhas do cabeçalho: marquee e modo do palco.
-const HEADER_ROWS: u16 = 1;
+/// Espaço entre a moldura e o que ela cerca, no painel de controles.
+const MARGIN: u16 = 1;
 
-/// Linhas embaixo do palco: transporte, seek e status.
-const BOTTOM_ROWS: u16 = 3;
-
-/// Linhas de moldura: em cima, entre cabeçalho e palco, entre palco e transporte, embaixo.
-const FRAME_ROWS: u16 = 4;
+/// Altura do painel de controles: a do relógio, que é a maior peça dele.
+const CONTROL_ROWS: u16 = digits::HEIGHT;
 
 /// Um retângulo de células.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,25 +46,18 @@ pub struct Rect {
     pub height: u16,
 }
 
-impl Rect {
-    fn row(x: u16, y: u16, width: u16) -> Self {
-        Self {
-            x,
-            y,
-            width,
-            height: 1,
-        }
-    }
-}
-
-/// As regiões do player completo. Nenhuma inclui a moldura.
+/// As regiões do player completo. Nenhuma inclui a moldura, fora o título, que mora nela.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Regions {
-    pub header: Rect,
+    pub title: Rect,
     pub stage: Rect,
-    pub transport: Rect,
+    /// Linha de moldura entre o palco e os controles.
+    pub divider: u16,
+    pub clock: Rect,
+    /// Coluna de moldura entre o relógio e o resto dos controles.
+    pub separator: u16,
+    pub buttons: Rect,
     pub seek: Rect,
-    pub status: Rect,
 }
 
 /// Como o player ocupa o terminal.
@@ -73,31 +68,49 @@ pub enum Layout {
     TooSmall,
 }
 
-pub fn layout(width: u16, height: u16) -> Layout {
+/// `clock_width` é a largura do relógio, que depende da duração da faixa.
+pub fn layout(width: u16, height: u16, clock_width: u16) -> Layout {
     if width < MIN_WIDTH || height < MIN_HEIGHT {
         return Layout::TooSmall;
     }
-    // Moldura dos dois lados.
-    let inner = width - EDGE - EDGE;
-    let stage_rows = height - HEADER_ROWS - BOTTOM_ROWS - FRAME_ROWS;
+    let stage_rows = height - EDGE - EDGE - CONTROL_ROWS - EDGE;
+    let divider = EDGE + stage_rows;
+    let controls = divider + EDGE;
 
-    // Cada região fica uma linha abaixo da anterior, pulando a moldura entre elas.
-    let header_y = EDGE;
-    let stage_y = header_y + HEADER_ROWS + EDGE;
-    let transport_y = stage_y + stage_rows + EDGE;
-    let seek_y = transport_y + 1;
-    let status_y = seek_y + 1;
+    let clock_x = SIDE + MARGIN;
+    let separator = clock_x + clock_width + MARGIN;
+    let right_x = separator + 1 + MARGIN;
+    // Só um relógio de milhares de minutos chegaria à borda; aí o resto fica sem lugar.
+    let right_width = (width - SIDE - MARGIN).saturating_sub(right_x);
+    let right = |y, height| Rect {
+        x: right_x,
+        y,
+        width: right_width,
+        height,
+    };
     Layout::Full(Regions {
-        header: Rect::row(EDGE, header_y, inner),
+        title: Rect {
+            x: SIDE,
+            y: 0,
+            width: width - SIDE - SIDE,
+            height: EDGE,
+        },
         stage: Rect {
-            x: EDGE,
-            y: stage_y,
-            width: inner,
+            x: SIDE,
+            y: EDGE,
+            width: width - SIDE - SIDE,
             height: stage_rows,
         },
-        transport: Rect::row(EDGE, transport_y, inner),
-        seek: Rect::row(EDGE, seek_y, inner),
-        status: Rect::row(EDGE, status_y, inner),
+        divider,
+        clock: Rect {
+            x: clock_x,
+            y: controls,
+            width: clock_width,
+            height: CONTROL_ROWS,
+        },
+        separator,
+        buttons: right(controls, BUTTON_HEIGHT),
+        seek: right(controls + CONTROL_ROWS - 1, 1),
     })
 }
 
@@ -105,8 +118,11 @@ pub fn layout(width: u16, height: u16) -> Layout {
 mod tests {
     use super::*;
 
+    /// Largura do relógio de uma faixa de menos de cem minutos.
+    const CLOCK: u16 = 21;
+
     fn regions(width: u16, height: u16) -> Regions {
-        match layout(width, height) {
+        match layout(width, height, CLOCK) {
             Layout::Full(regions) => regions,
             Layout::TooSmall => panic!("{width}x{height} deveria caber"),
         }
@@ -115,20 +131,26 @@ mod tests {
     #[test]
     fn no_minimo_o_palco_fica_com_o_que_sobra() {
         let regions = regions(MIN_WIDTH, MIN_HEIGHT);
-        assert_eq!(regions.header, Rect::row(1, 1, 78));
-        assert_eq!(
-            regions.stage,
-            Rect {
-                x: 1,
-                y: 3,
-                width: 78,
-                height: 16
-            }
-        );
-        assert_eq!(regions.transport, Rect::row(1, 20, 78));
-        assert_eq!(regions.seek, Rect::row(1, 21, 78));
+        let stage = Rect {
+            x: 2,
+            y: 1,
+            width: 76,
+            height: 16,
+        };
+        assert_eq!(regions.stage, stage);
+        assert_eq!(regions.divider, 17);
+        assert_eq!(regions.clock.y, 18);
         // A última linha do terminal é moldura.
-        assert_eq!(regions.status, Rect::row(1, 22, 78));
+        assert_eq!(regions.seek.y, 22);
+        assert_eq!(regions.seek.x + regions.seek.width, 77);
+    }
+
+    #[test]
+    fn os_botoes_cabem_no_minimo() {
+        use crate::ui::chrome::transport::{BUTTON_GAP, BUTTON_WIDTH, BUTTONS};
+        let count = BUTTONS.len() as u16;
+        let needed = count * BUTTON_WIDTH + (count - 1) * BUTTON_GAP;
+        assert!(regions(MIN_WIDTH, MIN_HEIGHT).buttons.width >= needed);
     }
 
     #[test]
@@ -136,14 +158,22 @@ mod tests {
         let small = regions(MIN_WIDTH, MIN_HEIGHT);
         let large = regions(200, 60);
         assert_eq!(large.stage.height, small.stage.height + 36);
-        assert_eq!(large.status.y, 58);
-        assert_eq!(large.header.width, 198);
+        assert_eq!(large.seek.y, 58);
+        assert_eq!(large.title.width, 196);
+    }
+
+    #[test]
+    fn relogio_absurdo_nao_estoura_a_tela() {
+        assert!(matches!(
+            layout(MIN_WIDTH, MIN_HEIGHT, 500),
+            Layout::Full(regions) if regions.seek.width == 0
+        ));
     }
 
     #[test]
     fn abaixo_do_minimo_nao_ha_layout() {
-        assert_eq!(layout(MIN_WIDTH - 1, MIN_HEIGHT), Layout::TooSmall);
-        assert_eq!(layout(MIN_WIDTH, MIN_HEIGHT - 1), Layout::TooSmall);
-        assert_eq!(layout(0, 0), Layout::TooSmall);
+        assert_eq!(layout(MIN_WIDTH - 1, MIN_HEIGHT, CLOCK), Layout::TooSmall);
+        assert_eq!(layout(MIN_WIDTH, MIN_HEIGHT - 1, CLOCK), Layout::TooSmall);
+        assert_eq!(layout(0, 0, CLOCK), Layout::TooSmall);
     }
 }

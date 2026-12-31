@@ -66,6 +66,8 @@ pub enum Action {
     SeekBackward,
     /// Alternar o display de tempo entre decorrido e restante (RF-505).
     ToggleTime,
+    /// Trocar a família de caracteres: símbolos, letras, blocos (RF-519).
+    CycleGlyphs,
 }
 
 /// Uma tecla, independente de biblioteca de terminal.
