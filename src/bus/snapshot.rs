@@ -8,7 +8,7 @@
 //! etapa 8 escrever o motor próprio (CLAUDE.md §6). Os campos que ele não preenche entram
 //! quando houver quem os preencha, e não antes.
 
-use crate::bus::queue::{Receiver, Sender};
+use crate::bus::queue::{Receiver, Sender, Stamped};
 
 /// Canais de padrão que cabem em um snapshot.
 ///
@@ -83,9 +83,62 @@ pub fn channel(capacity: u16) -> (Sender<Snapshot>, Receiver<Snapshot>) {
     crate::bus::queue::channel(usize::from(capacity))
 }
 
+/// O consumidor da interface: o estado do que está soando, e não o mais novo da fila (RF-620).
+pub struct Follower {
+    receiver: Receiver<Snapshot>,
+    current: Option<Snapshot>,
+    /// Já retirado, mas que ainda não soou: a fila deixa retirar, não espiar.
+    ahead: Option<Stamped<Snapshot>>,
+}
+
+impl Follower {
+    pub fn new(receiver: Receiver<Snapshot>) -> Self {
+        Self {
+            receiver,
+            current: None,
+            ahead: None,
+        }
+    }
+
+    /// O último estado que ocorreu até `audible_frame`; `None` se nenhum soou ainda.
+    pub fn at(&mut self, audible_frame: u64) -> Option<Snapshot> {
+        while let Some(next) = self.ahead.take().or_else(|| self.receiver.recv()) {
+            if next.at_frame > audible_frame {
+                self.ahead = Some(next);
+                break;
+            }
+            self.current = Some(next.payload);
+        }
+        self.current
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn o_estado_seguido_e_o_que_soa_e_nao_o_mais_novo() {
+        let (mut sender, receiver) = channel(8);
+        let mut follower = Follower::new(receiver);
+        for row in 1..=4 {
+            let state = Snapshot {
+                row,
+                ..Snapshot::IDLE
+            };
+            sender.send(u64::from(row) * 100, state);
+        }
+        let mut row_at = |frame| follower.at(frame).map(|state| state.row);
+
+        assert_eq!(row_at(99), None);
+        assert_eq!(row_at(100), Some(1));
+        assert_eq!(row_at(199), Some(1));
+        // A interface perdeu quadros: pula para o que soa, sem mostrar o do meio.
+        assert_eq!(row_at(350), Some(3));
+        // Sem estado novo, vale o último, mesmo se o audível recuar num estouro.
+        assert_eq!(row_at(340), Some(3));
+        assert_eq!(row_at(9_000), Some(4));
+    }
 
     #[test]
     fn o_estado_ocioso_nao_tem_canal_algum() {

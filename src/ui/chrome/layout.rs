@@ -1,7 +1,7 @@
 //! Onde fica cada parte do player, dado o tamanho do terminal (RF-501, RF-513).
 //!
-//! O desenho segue o do RF-500. O título mora dentro da borda de cima — e o status vai morar
-//! na de baixo —, para a moldura não custar altura ao palco:
+//! O desenho segue o do RF-500. O título mora dentro da borda de cima e o status na de
+//! baixo, para a moldura não custar altura ao palco:
 //!
 //! ```text
 //! ##### título ###############################
@@ -12,7 +12,7 @@
 //! ## relógio # botões                       ##
 //! ##         #                              ##
 //! ##         # seek                         ##
-//! ############################################
+//! ##### status ###############################
 //! ```
 //!
 //! O cromo tem altura fixa; o que muda com o terminal é o palco. Abaixo do mínimo não há
@@ -49,7 +49,8 @@ pub struct Rect {
     pub height: u16,
 }
 
-/// As regiões do player completo. Nenhuma inclui a moldura, fora o título, que mora nela.
+/// As regiões do player completo. Nenhuma inclui a moldura, fora o título e o status, que
+/// moram nela.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Regions {
     pub title: Rect,
@@ -63,6 +64,7 @@ pub struct Regions {
     /// Volume e balanço, ao lado dos botões e com a altura deles.
     pub levels: Rect,
     pub seek: Rect,
+    pub status: Rect,
 }
 
 /// Como o player ocupa o terminal.
@@ -95,13 +97,14 @@ pub fn layout(width: u16, height: u16, clock_width: u16) -> Layout {
     };
     let buttons = right(controls, BUTTON_HEIGHT);
     let taken = ROW_WIDTH + MARGIN + MARGIN;
+    let in_border = |y| Rect {
+        x: SIDE,
+        y,
+        width: width - SIDE - SIDE,
+        height: EDGE,
+    };
     Layout::Full(Regions {
-        title: Rect {
-            x: SIDE,
-            y: 0,
-            width: width - SIDE - SIDE,
-            height: EDGE,
-        },
+        title: in_border(0),
         stage: Rect {
             x: SIDE,
             y: EDGE,
@@ -123,6 +126,7 @@ pub fn layout(width: u16, height: u16, clock_width: u16) -> Layout {
             ..buttons
         },
         seek: right(controls + CONTROL_ROWS - 1, 1),
+        status: in_border(height - EDGE),
     })
 }
 
@@ -152,8 +156,9 @@ mod tests {
         assert_eq!(regions.stage, stage);
         assert_eq!(regions.divider, 17);
         assert_eq!(regions.clock.y, 18);
-        // A última linha do terminal é moldura.
+        // A última linha do terminal é moldura, e o status mora nela.
         assert_eq!(regions.seek.y, 22);
+        assert_eq!(regions.status.y, 23);
         assert_eq!(regions.seek.x + regions.seek.width, 77);
     }
 

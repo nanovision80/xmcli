@@ -5,6 +5,12 @@ o projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Linha de status na borda de baixo: formato, canais, taxa de amostragem, BPM, speed, order,
+  padrão e linha do que está soando. Antes do primeiro som, traços no lugar dos números
+  (RF-507, RF-620).
+
 ## [0.3.0] — 2026-12-30
 
 O player ganha linguagem visual própria e os controles que faltavam para mexer na música: seek,

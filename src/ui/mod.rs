@@ -14,6 +14,7 @@ use std::time::Instant;
 use crate::audio::device::{Command, Playback};
 use crate::audio::levels::Levels;
 use crate::config::{Action, GlyphStyle, Glyphs, Keymap, Settings, Theme, TimeDisplay, Ui};
+use crate::song::Song;
 use crate::ui::chrome::frame::View;
 use crate::ui::shade::Look;
 use crate::ui::term::Session;
@@ -122,6 +123,7 @@ pub fn run(
     screen: &mut Screen,
     playback: &mut Playback,
     setup: &Setup,
+    song: &Song,
     title: &str,
     mut state: Transport,
 ) -> io::Result<Exit> {
@@ -132,6 +134,7 @@ pub fn run(
             return Ok(Exit::Ended);
         }
         let view = View {
+            song,
             title,
             marquee: &setup.settings.ui.marquee,
             elapsed: opened.elapsed(),
@@ -140,6 +143,8 @@ pub fn run(
             duration: playback.duration_seconds,
             time: screen.time,
             levels: screen.levels,
+            sample_rate: setup.settings.audio.sample_rate,
+            state: playback.state.at(playback.clock.audible_frame()),
         };
         let look = Look::new(
             setup.theme,

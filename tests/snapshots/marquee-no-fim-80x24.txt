@@ -23,7 +23,7 @@
 |▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ███▓▓▓ ░░░░░░ ░░░░░░ ░░░░░░  BAL [░░░░O░░░] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒                                                    ░░|
 |▒░     ▓▓▓ ▓▓▓   ▓▓▓ ▓▓▓ ░ [O░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 04:57 ░░|
-|░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+|░▒░▒ MOD 4ch 44.1kHz ▒░ BPM 125 SPD 06 ORD 07/2A ROW 3C ░░░░░░░░░░░░░░░░░░░░░░░░|
 --- cores
 |aaaaaaaaaaabbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdddd|
 |aaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedd|
@@ -48,7 +48,7 @@
 |ooeeeeexexexexeeexexexexedeggggyyepwwwvveggggyyeggggyyeggggyyeeqqqqryyyyayyyreyy|
 |ooeeeeezezezezezezezezezedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeyy|
 |odeeeeezzzezzzeeezzzezzzederayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyreqqqqqeyy|
-|ddddddddddddddddddddddddddddddgggggggggggggggggggggggggggggggggyyyyyyyyyyyyyyyyy|
+|ddddcccccccccccccccccddcqqqqccccqqqqcccqqqqccccccqqqqcccgggggggyyyyyyyyyyyyyyyyy|
 --- legenda
 a  texto rgb(255,138,31)  fundo rgb(5,5,5)
 b  texto rgb(246,145,53)  fundo rgb(5,5,5)

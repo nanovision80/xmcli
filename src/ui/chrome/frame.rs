@@ -1,5 +1,5 @@
-//! O quadro do player: moldura, título, relógio, botões e sliders, e o aviso de terminal
-//! pequeno.
+//! O quadro do player: moldura, título, relógio, botões, sliders e status, e o aviso de
+//! terminal pequeno.
 //!
 //! Na linguagem do RF-519: a luz diz o que está em uso. Só a família de blocos sai do ASCII de
 //! 7 bits, que é sempre suficiente (§3.5 dos requisitos).
@@ -7,10 +7,12 @@
 use std::time::Duration;
 
 use crate::audio::levels::{BALANCE_MAX, Levels, VOLUME_MAX};
+use crate::bus::snapshot::Snapshot;
 use crate::config::{Color, Marquee, TimeDisplay};
+use crate::song::Song;
 use crate::ui::chrome::layout::{Layout, MIN_HEIGHT, MIN_WIDTH, Rect, layout};
 use crate::ui::chrome::slider::Spot;
-use crate::ui::chrome::{border, digits, marquee, slider, time, transport};
+use crate::ui::chrome::{border, digits, marquee, slider, status, time, transport};
 use crate::ui::shade::{FAR, Look, NEAR};
 use crate::ui::term::buffer::{Buffer, Cell};
 use crate::ui::term::color::Rgb;
@@ -20,9 +22,10 @@ use crate::ui::transport::Transport;
 const NAME: &str = " xmcli ";
 // É ASCII, então cada byte é uma célula.
 const NAME_WIDTH: u16 = NAME.len() as u16;
-/// Trecho de moldura antes do nome, entre ele e o título, e o mínimo depois do título.
-const BEFORE_NAME: u16 = 2;
-const BEFORE_TITLE: u16 = 2;
+/// Trecho de moldura antes do primeiro texto aberto nela, entre um texto e o seguinte, e o
+/// mínimo depois do título.
+const BORDER_LEAD: u16 = 2;
+const BORDER_GAP: u16 = 2;
 const AFTER_TITLE: u16 = 2;
 /// Espaço em cada lado do título, para ele não encostar na moldura.
 const TITLE_MARGIN: u16 = 1;
@@ -40,6 +43,7 @@ const DURATION_GAP: u16 = 1;
 
 /// O que o quadro mostra, seja qual for o visual.
 pub struct View<'a> {
+    pub song: &'a Song,
     /// O título que o marquee rola: título do módulo e nome do arquivo (RF-502).
     pub title: &'a str,
     pub marquee: &'a Marquee,
@@ -53,6 +57,10 @@ pub struct View<'a> {
     pub duration: f64,
     pub time: TimeDisplay,
     pub levels: Levels,
+    /// Taxa de amostragem da saída, em Hz.
+    pub sample_rate: u32,
+    /// O estado do replayer no quadro que soa; `None` antes do primeiro (RF-620).
+    pub state: Option<Snapshot>,
 }
 
 /// Desenha o quadro inteiro do cromo: fundo, moldura e o que ela cerca ou, se o terminal for
@@ -82,6 +90,7 @@ pub fn draw(frame: &mut Buffer, look: &Look, view: &View) {
             buttons(frame, regions.buttons, look, view.transport, &pens);
             levels(frame, regions.levels, look, view, &pens);
             seek_bar(frame, regions.seek, look, view, &pens);
+            status_line(frame, regions.status, view, &pens);
         }
         Layout::TooSmall => {
             let message = format!(
@@ -120,10 +129,10 @@ impl Pens {
 /// O nome do programa e o título, abertos na borda de cima. A moldura continua depois do
 /// título curto; o longo rola (RF-502).
 fn title(frame: &mut Buffer, rect: Rect, view: &View, pens: &Pens) {
-    let name = rect.x + BEFORE_NAME;
+    let name = rect.x + BORDER_LEAD;
     write(frame, name, rect.y, NAME, pens.active);
 
-    let left = name + NAME_WIDTH + BEFORE_TITLE;
+    let left = name + NAME_WIDTH + BORDER_GAP;
     let end = rect.x + rect.width - AFTER_TITLE;
     let window = usize::from(end.saturating_sub(left + TITLE_MARGIN * 2));
     let len = view.title.chars().count();
@@ -134,6 +143,24 @@ fn title(frame: &mut Buffer, rect: Rect, view: &View, pens: &Pens) {
         .chain(std::iter::once(' '))
         .collect();
     write(frame, left, rect.y, &framed, pens.text);
+}
+
+/// O status, aberto na borda de baixo: o que a faixa é e onde ela está. Os rótulos recuam e os
+/// valores ficam claros (RF-519).
+fn status_line(frame: &mut Buffer, rect: Rect, view: &View, pens: &Pens) {
+    let source = format!(" {} ", status::source(view.song, view.sample_rate));
+    let mut x = rect.x + BORDER_LEAD;
+    write(frame, x, rect.y, &source, pens.text);
+    // Os textos do status são ASCII, então cada byte é uma célula.
+    x += source.len() as u16 + BORDER_GAP;
+    write(frame, x, rect.y, " ", pens.text);
+    x += 1;
+    for (label, value) in status::position(view.state) {
+        for (text, pen) in [(label, pens.dim), (&value, pens.text)] {
+            write(frame, x, rect.y, &format!("{text} "), pen);
+            x += text.len() as u16 + 1;
+        }
+    }
 }
 
 /// O tempo em dígitos grandes, iluminados de cima.

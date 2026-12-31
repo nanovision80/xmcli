@@ -11,7 +11,9 @@ use std::time::Duration;
 
 use serde_json::json;
 use xmcli::audio::levels::Levels;
+use xmcli::bus::snapshot::Snapshot;
 use xmcli::config::{self, GlyphStyle, Settings, TimeDisplay};
+use xmcli::song::{Dialect, Song};
 use xmcli::ui::chrome::frame::{self, View};
 use xmcli::ui::chrome::marquee;
 use xmcli::ui::shade::Look;
@@ -34,6 +36,30 @@ const DURATION: f64 = 297.0;
 /// Arquivo de onde o título veio.
 const FILE: &str = "space_debris.mod";
 
+/// Onde a música está no quadro desenhado.
+const STATE: Snapshot = Snapshot {
+    order: 7,
+    pattern: 0x2A,
+    row: 0x3C,
+    speed: 6,
+    bpm: 125,
+    ..Snapshot::IDLE
+};
+
+fn song() -> Song {
+    Song {
+        dialect: Dialect::ProTracker,
+        title: TITLE.to_owned(),
+        tracker: None,
+        channels: 4,
+        orders: 48,
+        patterns: 43,
+        instruments: Vec::new(),
+        samples: Vec::new(),
+        message: None,
+    }
+}
+
 fn settings() -> Settings {
     config::resolve(None, std::iter::empty(), &json!({})).expect("a configuração padrão é válida")
 }
@@ -52,8 +78,10 @@ fn drawn_in(
     adjust: impl FnOnce(&mut View<'_>),
 ) -> Buffer {
     let settings = settings();
-    let title = marquee::text(TITLE, FILE);
+    let song = song();
+    let title = marquee::text(&song.title, FILE);
     let mut view = View {
+        song: &song,
         title: &title,
         marquee: &settings.ui.marquee,
         elapsed: Duration::ZERO,
@@ -62,6 +90,8 @@ fn drawn_in(
         duration: DURATION,
         time: TimeDisplay::Elapsed,
         levels: Levels::centered(settings.audio.volume_percent),
+        sample_rate: settings.audio.sample_rate,
+        state: Some(STATE),
     };
     adjust(&mut view);
     let mut buffer = Buffer::new(width, height);
@@ -140,6 +170,16 @@ fn volume_e_balanco_aparecem_sem_cor() {
 }
 
 #[test]
+fn status_sem_estado_mostra_tracos() {
+    // Parado no começo nada soou ainda: a linha guarda o lugar dos números, sem inventá-los.
+    let stopped = drawn_with(80, 24, |view| {
+        view.transport = Transport::Stopped;
+        view.state = None;
+    });
+    assert_snapshot("parado-80x24-mono", &show(&stopped, ColorDepth::Mono));
+}
+
+#[test]
 fn cada_familia_de_caracteres() {
     let position = DURATION * 2.0 / 3.0;
     for (style, name) in [
@@ -170,19 +210,27 @@ fn nada_some_no_fundo_em_nenhuma_profundidade() {
 }
 
 #[test]
-fn a_luz_da_moldura_cabe_na_banda_baixa() {
+fn a_luz_e_o_status_cabem_na_banda_baixa() {
     /// RNF-07: teto de banda em `--low-bandwidth`, em bytes por segundo.
     const LOW_BANDWIDTH: usize = 60 * 1_024;
+    /// Linhas por segundo com speed 1 a 125 BPM: o status mudando mais que em música normal.
+    const ROWS_PER_SECOND: f64 = 50.0;
     let fps = settings().ui.fps_max;
 
     for (width, height) in SIZES {
         let mut painter = Painter::new(ColorDepth::TrueColor);
         let mut at = |frame: u16| {
             let seconds = f64::from(frame) / f64::from(fps);
-            let drawn = drawn_with(width, height, |view| view.position = seconds);
+            let drawn = drawn_with(width, height, |view| {
+                view.position = seconds;
+                view.state = Some(Snapshot {
+                    row: (seconds * ROWS_PER_SECOND) as u16,
+                    ..STATE
+                });
+            });
             painter.encode(&drawn).len()
         };
-        // O primeiro quadro pinta a tela inteira; os seguintes, só o que a luz mudou.
+        // O primeiro quadro pinta a tela inteira; os seguintes, só o que a luz e o status mudaram.
         let first = at(0);
         let second: usize = (1..=fps).map(&mut at).sum();
         println!("{width}x{height}: primeiro {first} B, depois {second} B/s");

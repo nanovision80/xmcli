@@ -17,6 +17,9 @@ use thiserror::Error;
 
 use crate::audio::clock::Clock;
 use crate::audio::levels::{self, Gains, Levels};
+use crate::bus::Sender;
+use crate::bus::snapshot::{self, Follower, Snapshot};
+use crate::config::Settings;
 use crate::player::{CHANNELS, Engine, EngineError};
 
 /// Quantas vezes a latência alvo cabe no anel.
@@ -122,6 +125,8 @@ pub struct Playback {
     pub clock: Arc<Clock>,
     /// Duração estimada da música, em segundos.
     pub duration_seconds: f64,
+    /// Onde a música está no padrão, a consultar pelo quadro que soa (RF-507, RF-521).
+    pub state: Follower,
     commands: HeapProd<Command>,
     thread: JoinHandle<Result<Played, DeviceError>>,
 }
@@ -163,23 +168,25 @@ impl Playback {
 /// dispositivo volta daqui, antes de haver reprodução.
 pub fn start(
     load: impl FnOnce() -> Result<Box<dyn Engine>, EngineError> + Send + 'static,
-    sample_rate: u32,
-    latency_ms: u16,
+    settings: &Settings,
     wanted: Option<String>,
     paused: bool,
     levels: Levels,
 ) -> Result<Playback, DeviceError> {
+    let sample_rate = settings.audio.sample_rate;
     let clock = Clock::new(sample_rate);
     clock.set_paused(paused);
     let (commands, pending) = HeapRb::<Command>::new(COMMAND_CAPACITY).split();
+    let (snapshots, published) = snapshot::channel(settings.bus.snapshot_capacity);
     let (ready, started) = mpsc::sync_channel(1);
 
     let feeder = Feeder {
         clock: Arc::clone(&clock),
         gains: Arc::new(Gains::new(levels)),
         commands: pending,
+        snapshots,
         sample_rate,
-        latency_ms,
+        latency_ms: settings.audio.latency_ms,
     };
     let thread = std::thread::Builder::new()
         .name(FEEDER_THREAD_NAME.to_owned())
@@ -190,6 +197,7 @@ pub fn start(
         Ok(Ok(duration_seconds)) => Ok(Playback {
             clock,
             duration_seconds,
+            state: Follower::new(published),
             commands,
             thread,
         }),
@@ -205,6 +213,8 @@ struct Feeder {
     /// O ganho que o callback deve alcançar.
     gains: Arc<Gains>,
     commands: HeapCons<Command>,
+    /// Para onde vai o estado do motor a cada bloco (RF-521).
+    snapshots: Sender<Snapshot>,
     sample_rate: u32,
     latency_ms: u16,
 }
@@ -292,6 +302,10 @@ impl Feeder {
                     std::thread::sleep(FEEDER_IDLE);
                 }
             }
+            // Só depois de o bloco inteiro entrar no anel: publicado antes, um seek no meio
+            // dele deixaria na fila uma posição que nunca vai soar.
+            self.snapshots
+                .send(frames(pushed_samples), engine.snapshot());
         }
     }
 
@@ -402,6 +416,9 @@ mod tests {
     /// Quadros por chamada do callback simulado.
     const CALLBACK_FRAMES: usize = 4;
 
+    /// Estados que cabem na fila dos testes: mais que os blocos de qualquer um deles.
+    const STATES: u16 = 64;
+
     /// Um anel com `frames` quadros de amostras não nulas, que dá para distinguir de silêncio.
     fn ring(frames: usize) -> HeapCons<f32> {
         let (mut producer, consumer) = HeapRb::<f32>::new((frames * CHANNELS).max(1)).split();
@@ -416,6 +433,7 @@ mod tests {
             clock: Clock::new(RATE),
             gains: Arc::new(Gains::new(Levels::centered(levels::VOLUME_MAX))),
             commands: pending,
+            snapshots: snapshot::channel(STATES).0,
             sample_rate: RATE,
             latency_ms: 0,
         };
@@ -457,6 +475,28 @@ mod tests {
         // O índice 0 do fluxo é o quadro de 0,4 s da faixa.
         feeder.clock.deliver(0);
         assert_eq!(feeder.clock.song_frame(), u64::from(RATE) * 4 / 10);
+    }
+
+    #[test]
+    fn cada_bloco_no_anel_publica_o_estado_no_seu_fim() {
+        let (mut feeder, mut commands) = feeder();
+        let (snapshots, mut published) = snapshot::channel(STATES);
+        feeder.snapshots = snapshots;
+        let mut tone = TestTone::new(RATE, 0.5);
+        let (mut producer, _consumer) = roomy_ring(0.5);
+        // O bloco em mãos na hora do seek é descartado, e o estado dele não pode aparecer.
+        let _ = commands.try_push(Command::Seek(0.4));
+
+        let fed = feeder.feed(&mut tone, &mut producer);
+        let stamps: Vec<u64> = std::iter::from_fn(|| published.recv())
+            .map(|state| state.at_frame)
+            .collect();
+        let block = BLOCK_FRAMES as u64;
+        let expected: Vec<u64> = (1..)
+            .map(|blocks| (blocks * block).min(fed.frames))
+            .take(fed.frames.div_ceil(block) as usize)
+            .collect();
+        assert_eq!(stamps, expected);
     }
 
     #[test]

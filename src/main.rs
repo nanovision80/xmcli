@@ -230,8 +230,7 @@ fn play_one(
     );
     let mut playback = device::start(
         move || player::load(&bytes, rate),
-        rate,
-        settings.audio.latency_ms,
+        settings,
         args.device.clone(),
         state != Transport::Playing,
         levels,
@@ -240,7 +239,7 @@ fn play_one(
     let exit = match ui {
         Some((screen, setup)) => {
             let marquee = marquee::text(&song.title, &file_name(&input.name));
-            ui::run(screen, &mut playback, setup, &marquee, state)
+            ui::run(screen, &mut playback, setup, &song, &marquee, state)
         }
         None => Ok(Exit::Ended),
     };

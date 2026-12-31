@@ -532,8 +532,17 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
       quadrado, porque linear o slider parece não fazer nada na metade de cima; o balanço só
       atenua o lado oposto. `--render` e `--stdout` não passam por ele. A separação estéreo é
       do mixer e ficou na 8.3 (RF-305). `seek.rs` virou `slider.rs`, dos três sliders.*
-- [ ] 5.7 Barra de status com o equivalente tracker do rodapé do Winamp (RF-507), aberta na
+- [x] 5.7 Barra de status com o equivalente tracker do rodapé do Winamp (RF-507), aberta na
       borda de baixo como o título na de cima
+      — *`MOD 4ch 44.1kHz` e `BPM 125 SPD 06 ORD 07/2A ROW 3C`. É o primeiro consumidor do
+      snapshot da 3.3: a linha alimentadora publica o estado do motor no fim de cada bloco que
+      entrou inteiro no anel, e `snapshot::Follower` devolve o do quadro que soa. Publicar
+      depois de o bloco entrar, e não ao renderizar, é o que impede um seek de deixar na fila
+      uma posição que nunca vai soar. A amostragem é por bloco do motor, então a linha pode
+      aparecer até 23 ms depois do som, nunca antes; por tick, só com o motor da etapa 8. Um
+      seek com a música pausada move a barra na hora, mas o status só muda ao retomar. Order,
+      padrão e linha em hexadecimal, dois dígitos fixos. As flags do RF-507 ainda não têm o que
+      dizer: loop entra na 10.4, interpolação e filtro na 8.3.*
 - [ ] 5.8 Teclas vindas de `keymap.json` → ações; overlay de ajuda
       — *adiantado em parte para a 5.1, cujo laço precisa de saída: `config/keymap.json`
       (validado no build, como o `defaults.json`), o leitor de teclas e a ação `quit` em `q` e
@@ -604,7 +613,7 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
 - [ ] 8.2 Replayer por tick, **sample-exact**, fatiando o buffer nos limites de tick
       (RF-202, RF-203)
 - [ ] 8.3 Mixer: interpolação selecionável, volume ramping, filtro DC e Amiga, separação
-      estéreo (RF-301 a RF-306)
+      estéreo (RF-301 a RF-306), com interpolação e filtro nas flags do status (RF-507)
 - [ ] 8.4 **Barramento por canal pré-mix** (RF-308) e **eventos musicais** (RF-210)
 - [ ] 8.5 Loader MOD + quirks do ProTracker, cada um comentado com a fonte (RF-110)
 - [ ] 8.6 Loader S3M + semântica ST3 (RF-120); canais OPL2 silenciados com aviso (RF-124)
@@ -639,7 +648,8 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
 - [ ] 10.1 MPRIS no Linux, para teclas de mídia (RF-708)
 - [ ] 10.2 Controle remoto por socket unix, `--ipc` (RF-708)
 - [ ] 10.3 Mouse opcional na barra de seek e nos painéis, `--mouse` (RF-504)
-- [ ] 10.4 Subsongs, `--duration`, `--start-order`, `--loop N` (RF-704, RF-205)
+- [ ] 10.4 Subsongs, `--duration`, `--start-order`, `--loop N` (RF-704, RF-205), com a flag de loop
+      no status (RF-507)
 - [ ] 10.5 FLAC na exportação offline (RF-403)
 - [ ] 10.6 Modo de baixa largura de banda revisado ponta a ponta (RF-518)
 - [ ] 10.7 Decidir OPL2 do S3M: implementar ou manter fora com aviso explícito (RF-124)

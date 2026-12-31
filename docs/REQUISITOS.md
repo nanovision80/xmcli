@@ -177,7 +177,7 @@ informação. Nenhum outro Unicode é requisito. A cor faz o trabalho pesado.
 | RF-504 | **Barra de seek** operável por teclado (e por mouse, se `--mouse`), mostrando posição e duração; seek aplica RF-207 |
 | RF-505 | **Display de tempo** em dígitos grandes, alternável entre decorrido e restante, com a duração ao lado da barra de seek |
 | RF-506 | **Sliders** de volume e de balanço, com efeito imediato e sem estalo. A separação estéreo é do mixer (RF-305) |
-| RF-507 | **Barra de status** com o equivalente tracker do "128 kbps / 44 kHz / stereo" do Winamp: formato, nº de canais, taxa de amostragem, BPM, speed, order/pattern/row, flags (loop, interpolação, filtro) |
+| RF-507 | **Barra de status** com o equivalente tracker do "128 kbps / 44 kHz / stereo" do Winamp: formato, nº de canais, taxa de amostragem, BPM, speed, order/pattern/row, flags (loop, interpolação, filtro). Os valores são os do que está **soando** (RF-620), e não os do que foi mixado; order, padrão e linha em hexadecimal, como no FastTracker II, qualquer que seja o formato. Sem estado ainda, traços no lugar dos números. Cada flag aparece junto com a função que a torna verdadeira |
 | RF-508 | **Painel de playlist** sobreponível/lateral, com faixa atual destacada, duração por item, shuffle/repeat |
 | RF-509 | **Painel "mixer de canais"** (o lugar do equalizador do Winamp, mas útil aqui): uma faixa por canal com VU, nota corrente, instrumento, e mute/solo — de 4 a 64 canais, com rolagem |
 | RF-510 | **Painel de informações**: amostras/instrumentos e a mensagem/comentário do módulo, com scroller |
