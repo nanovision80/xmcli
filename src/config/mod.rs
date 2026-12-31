@@ -41,6 +41,9 @@ const PALETTES_JSON: &str = include_str!("../../config/palettes.json");
 /// Sequências de caracteres. Validadas em tempo de compilação por `build.rs`.
 const GLYPHS_JSON: &str = include_str!("../../config/glyphs.json");
 
+/// Seção do arquivo do usuário com as teclas dele (RF-710).
+const KEYS_SECTION: &str = "keys";
+
 /// Nome da aplicação, usado para localizar o diretório de configuração do usuário.
 const APP_NAME: &str = "xmcli";
 
@@ -77,6 +80,12 @@ pub enum ConfigError {
 
     #[error(transparent)]
     OutOfRange(#[from] OutOfRange),
+
+    #[error("teclas inválidas em \"{KEYS_SECTION}\"")]
+    Keys(#[source] serde_json::Error),
+
+    #[error("teclas inválidas em \"{KEYS_SECTION}\"")]
+    Keymap(#[from] KeymapError),
 
     #[error("tema \"{0}\" não existe em config/palettes.json")]
     UnknownTheme(String),
@@ -119,7 +128,12 @@ pub fn resolve(
         .expect("config/defaults.json é validado em tempo de compilação por build.rs");
 
     if let Some(user) = user {
-        merge(&mut merged, user.clone());
+        let mut user = user.clone();
+        // As teclas são de `keymap`: aqui seriam uma seção que `Settings` não conhece.
+        if let Some(sections) = user.as_object_mut() {
+            sections.remove(KEYS_SECTION);
+        }
+        merge(&mut merged, user);
     }
     merge(&mut merged, env_patch(env_vars));
     merge(&mut merged, cli.clone());
@@ -161,12 +175,17 @@ impl Glyphs {
     }
 }
 
-/// As teclas padrão, resolvidas para consulta.
-pub fn keymap() -> Keymap {
+/// As teclas em vigor: as padrão, com as do arquivo do usuário por cima (RF-710).
+pub fn keymap(user: Option<&Value>) -> Result<Keymap, ConfigError> {
     let names = serde_json::from_str(KEYMAP_JSON)
         .expect("config/keymap.json é validado em tempo de compilação por build.rs");
-    Keymap::from_names(names)
-        .expect("config/keymap.json é validado em tempo de compilação por build.rs")
+    let defaults = Keymap::from_names(names)
+        .expect("config/keymap.json é validado em tempo de compilação por build.rs");
+    let Some(keys) = user.and_then(|user| user.get(KEYS_SECTION)) else {
+        return Ok(defaults);
+    };
+    let keys = serde_json::from_value(keys.clone()).map_err(ConfigError::Keys)?;
+    Ok(defaults.overlaid(keys)?)
 }
 
 /// Sobrepõe `patch` a `base`, descendo em objetos e substituindo qualquer outro valor.
@@ -332,8 +351,86 @@ mod tests {
 
     #[test]
     fn teclas_padrao_sao_validas_e_q_sai() {
-        let key = parse_key("q").expect("q é tecla");
-        assert_eq!(keymap().action(key), Some(Action::Quit));
+        assert_eq!(bound(&json!({}), "q"), Some(Action::Quit));
+    }
+
+    /// A ação de uma tecla com este arquivo de usuário.
+    fn bound(user: &Value, name: &str) -> Option<Action> {
+        let keymap = keymap(Some(user)).expect("as teclas do teste são válidas");
+        keymap.action(parse_key(name).expect("o nome do teste é tecla"))
+    }
+
+    #[test]
+    fn as_teclas_do_usuario_ficam_por_cima_das_padrao() {
+        let user = json!({"keys": {"p": "play_pause", "x": "stop", "g": null}});
+        assert_eq!(bound(&user, "p"), Some(Action::PlayPause));
+        assert_eq!(bound(&user, "x"), Some(Action::Stop));
+        assert_eq!(bound(&user, "g"), None);
+        // O que ele não citou continua como estava.
+        assert_eq!(bound(&user, "space"), Some(Action::PlayPause));
+        // E a seção não atrapalha o resto da configuração.
+        assert_eq!(resolved(Some(user), &[], json!({})).audio.latency_ms, 30);
+    }
+
+    #[test]
+    fn teclas_do_usuario_invalidas_sao_recusadas() {
+        let error =
+            |keys: Value| keymap(Some(&json!({ "keys": keys }))).expect_err("deveria ser recusado");
+        assert!(matches!(error(json!({"p": "voar"})), ConfigError::Keys(_)));
+        assert!(matches!(error(json!(["p"])), ConfigError::Keys(_)));
+        assert!(matches!(
+            error(json!({"f99": "quit"})),
+            ConfigError::Keymap(KeymapError::UnknownKey(_))
+        ));
+    }
+
+    #[test]
+    fn sem_tecla_para_sair_e_recusado() {
+        let no_quit = json!({"keys": {"q": null, "ctrl+c": null}});
+        assert!(matches!(
+            keymap(Some(&no_quit)),
+            Err(ConfigError::Keymap(KeymapError::NoQuit))
+        ));
+        let moved = json!({"keys": {"q": null, "ctrl+c": null, "esc": "quit"}});
+        assert_eq!(bound(&moved, "esc"), Some(Action::Quit));
+    }
+
+    #[test]
+    fn a_tecla_se_escreve_como_se_le() {
+        let names = [
+            "q",
+            "Q",
+            "?",
+            "+",
+            "space",
+            "enter",
+            "tab",
+            "esc",
+            "backspace",
+            "left",
+            "right",
+            "up",
+            "down",
+            "home",
+            "end",
+            "pageup",
+            "pagedown",
+            "f1",
+            "f12",
+            "ctrl+c",
+            "ctrl++",
+            "ctrl+alt+left",
+        ];
+        for name in names {
+            let key = parse_key(name).expect("o nome do teste é tecla");
+            assert_eq!(key.to_string(), name);
+        }
+    }
+
+    #[test]
+    fn os_nomes_de_uma_acao_vem_do_mais_curto_ao_mais_longo() {
+        let keymap = keymap(None).expect("as teclas padrão são válidas");
+        assert_eq!(keymap.names(Action::Quit), ["q", "ctrl+c"]);
     }
 
     #[test]

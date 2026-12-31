@@ -11,7 +11,7 @@ use clap::{CommandFactory, Parser};
 
 use xmcli::audio::levels::Levels;
 use xmcli::audio::{device, offline};
-use xmcli::config::{self, LogLevel, Settings};
+use xmcli::config::{self, Keymap, LogLevel, Settings};
 use xmcli::formats::{self, FormatError};
 use xmcli::info::Report;
 use xmcli::io::{self, Input};
@@ -38,6 +38,7 @@ fn main() -> std::process::ExitCode {
 fn run(args: &Args) -> anyhow::Result<ExitCode> {
     let user = config::read_user_file(args.config.as_deref())?;
     let settings = config::resolve(user.as_ref(), std::env::vars(), &args.patch())?;
+    let keymap = config::keymap(user.as_ref())?;
     init_tracing(&settings);
     tracing::debug!(?settings, "configuração resolvida");
     let colors = color::detect(|name| std::env::var_os(name), args.mono);
@@ -50,7 +51,7 @@ fn run(args: &Args) -> anyhow::Result<ExitCode> {
     if args.info {
         return report_all(args, &settings);
     }
-    play_all(args, &settings, colors)
+    play_all(args, &settings, &keymap, colors)
 }
 
 // ---------------------------------------------------------------- metadados
@@ -97,7 +98,12 @@ fn report_all(args: &Args, settings: &Settings) -> anyhow::Result<ExitCode> {
 
 // ---------------------------------------------------------------- reprodução
 
-fn play_all(args: &Args, settings: &Settings, colors: ColorDepth) -> anyhow::Result<ExitCode> {
+fn play_all(
+    args: &Args,
+    settings: &Settings,
+    keymap: &Keymap,
+    colors: ColorDepth,
+) -> anyhow::Result<ExitCode> {
     let inputs = io::expand(&args.inputs)?;
     if args.render.is_some() && inputs.len() > 1 {
         anyhow::bail!(
@@ -107,12 +113,11 @@ fn play_all(args: &Args, settings: &Settings, colors: ColorDepth) -> anyhow::Res
     }
 
     let theme = config::theme(settings);
-    let keymap = config::keymap();
     let glyphs = config::glyphs();
     let setup = Setup {
         settings,
         theme: &theme,
-        keymap: &keymap,
+        keymap,
         glyphs: &glyphs,
         colors,
         utf8: charset::is_utf8(|name| std::env::var_os(name)),

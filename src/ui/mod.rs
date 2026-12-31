@@ -68,6 +68,8 @@ pub struct Screen {
     glyphs: GlyphStyle,
     /// Volume e balanço, que trocar de faixa não muda.
     levels: Levels,
+    /// Se a ajuda está aberta.
+    help: bool,
 }
 
 impl Screen {
@@ -82,6 +84,7 @@ impl Screen {
             time: setup.settings.ui.time_display,
             glyphs: opening_glyphs(setup.settings.ui.glyphs, setup.utf8),
             levels: Levels::centered(setup.settings.audio.volume_percent),
+            help: false,
         })
     }
 
@@ -145,6 +148,8 @@ pub fn run(
             levels: screen.levels,
             sample_rate: setup.settings.audio.sample_rate,
             state: playback.state.at(playback.clock.audible_frame()),
+            keymap: setup.keymap,
+            help: screen.help,
         };
         let look = Look::new(
             setup.theme,
@@ -167,6 +172,7 @@ pub fn run(
                 Input::Resized => resized = true,
                 Input::Action(Action::ToggleTime) => screen.time = screen.time.toggled(),
                 Input::Action(Action::CycleGlyphs) => screen.glyphs = screen.glyphs.next(),
+                Input::Action(Action::ToggleHelp) => screen.help = !screen.help,
                 Input::Action(
                     action @ (Action::VolumeUp
                     | Action::VolumeDown

@@ -23,7 +23,7 @@
 |oo     W W  WW    W  WWW e ccc... WQQMMM ccc... ccc... ccc...  BAL [....O...] ..|
 |oo     Q Q   Q Q  Q  Q Q e                                                    ..|
 |oo     MMM MMM   MMM MMM e [..cceeeooaaaRRSSSMMQQQWW@@@O..............] 04:57 ..|
-|ooeo MOD 4ch 44.1kHz ee BPM 125 SPD 06 ORD 07/2A ROW 3C .c.c.c..................|
+|ooeo MOD 4ch 44.1kHz ee BPM 125 SPD 06 ORD 07/2A ROW 3C .c.c.c..... ? ajuda ....|
 --- cores
 |aaaabbbbbbbccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeeee|
 |aaffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffee|
@@ -48,7 +48,7 @@
 |nnfffffDfDffDDffffDffDDDfsfrrrrEEfvCCCBBfrrrrEEfrrrrEEfrrrrEEffwwwwxEEEEbEEExfEE|
 |nnfffffFfFfffFfFffFffFfFfsffffffffffffffffffffffffffffffffffffffffffffffffffffEE|
 |nsfffffFFFfFFFfffFFFfFFFfsfxGyyyyzzzAAAHHHHBBBCCCvvvvbbbEEEEEEEEEEEEEExfwwwwwfEE|
-|ssssdddddddddddddddddssdwwwwddddwwwwdddwwwwddddddwwwwdddrrrrrrrEEEEEEEEEEEEEEEEE|
+|ssssdddddddddddddddddssdwwwwddddwwwwdddwwwwddddddwwwwdddrrrrrrrEEEEwwwwwwwwwEEEE|
 --- legenda
 a  texto rgb(147,152,167)  fundo rgb(5,5,5)
 b  texto rgb(255,138,31)  fundo rgb(5,5,5)

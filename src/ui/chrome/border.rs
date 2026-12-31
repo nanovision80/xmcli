@@ -4,7 +4,7 @@
 //! percorre o contorno no ritmo da música que soa (RF-602). O caractere de cada célula sai da
 //! luz que ela recebe, na família escolhida.
 
-use crate::ui::chrome::layout::{Regions, SIDE};
+use crate::ui::chrome::layout::{Rect, Regions, SIDE};
 use crate::ui::shade::{Look, NEAR, PERCENT};
 use crate::ui::term::buffer::{Buffer, Cell};
 use crate::ui::term::color::Rgb;
@@ -48,6 +48,20 @@ impl Lights {
         let distance = (x - self.spot.0).hypot(y - self.spot.1);
         (ambient, (NEAR - distance / self.reach).max(0.0))
     }
+
+    /// A célula de moldura em `x`, `y`.
+    fn cell(&self, look: &Look, x: u16, y: u16) -> Cell {
+        let (ambient, heat) = self.at(x, y);
+        let light = ambient + heat;
+        let (cold, hot) = (Rgb::from(look.theme.frame), Rgb::from(look.theme.active));
+        Cell {
+            ch: look.texture(light, x, y),
+            // A raiz deixa o calor dominar a cor antes de dominar a luz: o ponto é laranja
+            // até a beirada, e não só no centro.
+            fg: look.lit(look.blend(cold, hot, heat.sqrt()), light),
+            bg: Rgb::from(look.theme.background),
+        }
+    }
 }
 
 /// O ponto a uma fração da volta, no sentido horário a partir do canto superior esquerdo.
@@ -71,21 +85,7 @@ fn along(turn: f32, right: f32, bottom: f32) -> (f32, f32) {
 pub fn draw(frame: &mut Buffer, look: &Look, regions: &Regions, position: f64) {
     let (width, height) = (frame.width(), frame.height());
     let lights = Lights::new(look, width, height, position);
-    let cold = Rgb::from(look.theme.frame);
-    let hot = Rgb::from(look.theme.active);
-    let bg = Rgb::from(look.theme.background);
-    let mut put = |x: u16, y: u16| {
-        let (ambient, heat) = lights.at(x, y);
-        let light = ambient + heat;
-        let cell = Cell {
-            ch: look.texture(light, x, y),
-            // A raiz deixa o calor dominar a cor antes de dominar a luz: o ponto é laranja
-            // até a beirada, e não só no centro.
-            fg: look.lit(look.blend(cold, hot, heat.sqrt()), light),
-            bg,
-        };
-        frame.set(x, y, cell);
-    };
+    let mut put = |x: u16, y: u16| frame.set(x, y, lights.cell(look, x, y));
 
     for y in [0, regions.divider, height - 1] {
         for x in 0..width {
@@ -100,6 +100,20 @@ pub fn draw(frame: &mut Buffer, look: &Look, regions: &Regions, position: f64) {
     }
     for y in regions.divider..height {
         put(regions.separator, y);
+    }
+}
+
+/// Desenha o contorno de um painel sobre a tela, sob as mesmas luzes da moldura.
+pub fn panel(frame: &mut Buffer, look: &Look, rect: Rect, position: f64) {
+    let lights = Lights::new(look, frame.width(), frame.height(), position);
+    let (right, bottom) = (rect.x + rect.width, rect.y + rect.height);
+    for y in rect.y..bottom {
+        for x in rect.x..right {
+            let on_side = x < rect.x + SIDE || x >= right - SIDE;
+            if on_side || y == rect.y || y == bottom - 1 {
+                frame.set(x, y, lights.cell(look, x, y));
+            }
+        }
     }
 }
 

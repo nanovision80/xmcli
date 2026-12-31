@@ -1,5 +1,5 @@
-//! O quadro do player: moldura, título, relógio, botões, sliders e status, e o aviso de
-//! terminal pequeno.
+//! O quadro do player: moldura, título, relógio, botões, sliders e status, a ajuda sobre o
+//! palco e o aviso de terminal pequeno.
 //!
 //! Na linguagem do RF-519: a luz diz o que está em uso. Só a família de blocos sai do ASCII de
 //! 7 bits, que é sempre suficiente (§3.5 dos requisitos).
@@ -8,11 +8,11 @@ use std::time::Duration;
 
 use crate::audio::levels::{BALANCE_MAX, Levels, VOLUME_MAX};
 use crate::bus::snapshot::Snapshot;
-use crate::config::{Color, Marquee, TimeDisplay};
+use crate::config::{Action, Color, Keymap, Marquee, TimeDisplay};
 use crate::song::Song;
-use crate::ui::chrome::layout::{Layout, MIN_HEIGHT, MIN_WIDTH, Rect, layout};
+use crate::ui::chrome::layout::{Layout, MARGIN, MIN_HEIGHT, MIN_WIDTH, Rect, SIDE, layout};
 use crate::ui::chrome::slider::Spot;
-use crate::ui::chrome::{border, digits, marquee, slider, status, time, transport};
+use crate::ui::chrome::{border, digits, help, marquee, slider, status, time, transport};
 use crate::ui::shade::{FAR, Look, NEAR};
 use crate::ui::term::buffer::{Buffer, Cell};
 use crate::ui::term::color::Rgb;
@@ -61,6 +61,9 @@ pub struct View<'a> {
     pub sample_rate: u32,
     /// O estado do replayer no quadro que soa; `None` antes do primeiro (RF-620).
     pub state: Option<Snapshot>,
+    pub keymap: &'a Keymap,
+    /// Se a ajuda está aberta (RF-710).
+    pub help: bool,
 }
 
 /// Desenha o quadro inteiro do cromo: fundo, moldura e o que ela cerca ou, se o terminal for
@@ -68,15 +71,13 @@ pub struct View<'a> {
 ///
 /// Pinta todas as células, de modo que o quadro anterior não precisa ser apagado antes.
 pub fn draw(frame: &mut Buffer, look: &Look, view: &View) {
-    let background = Rgb::from(look.theme.background);
-    fill(
-        frame,
-        Cell {
-            ch: ' ',
-            fg: background,
-            bg: background,
-        },
-    );
+    let screen = Rect {
+        x: 0,
+        y: 0,
+        width: frame.width(),
+        height: frame.height(),
+    };
+    clear(frame, screen, look);
 
     let pens = Pens::new(look);
     let clock = time::display(view.time, view.position, view.duration);
@@ -91,6 +92,9 @@ pub fn draw(frame: &mut Buffer, look: &Look, view: &View) {
             levels(frame, regions.levels, look, view, &pens);
             seek_bar(frame, regions.seek, look, view, &pens);
             status_line(frame, regions.status, view, &pens);
+            if view.help {
+                help_panel(frame, regions.stage, look, view, &pens);
+            }
         }
         Layout::TooSmall => {
             let message = format!(
@@ -160,6 +164,58 @@ fn status_line(frame: &mut Buffer, rect: Rect, view: &View, pens: &Pens) {
             write(frame, x, rect.y, &format!("{text} "), pen);
             x += text.len() as u16 + 1;
         }
+    }
+    help_hint(frame, rect, x, view.keymap, pens);
+}
+
+/// A tecla que abre a ajuda, na ponta direita da borda. Sai quando não cabe depois do status,
+/// que termina em `taken`.
+fn help_hint(frame: &mut Buffer, rect: Rect, taken: u16, keymap: &Keymap, pens: &Pens) {
+    let names = keymap.names(Action::ToggleHelp);
+    let Some(key) = names.first() else {
+        return;
+    };
+    let hint = format!(" {key} ajuda ");
+    // Nome de tecla é curto.
+    let width = hint.chars().count() as u16;
+    let x = (rect.x + rect.width).saturating_sub(BORDER_LEAD + width);
+    if x >= taken + BORDER_GAP {
+        write(frame, x, rect.y, &hint, pens.dim);
+    }
+}
+
+/// A ajuda, num painel sobre o palco: as teclas claras, o que fazem ao lado (RF-710).
+fn help_panel(frame: &mut Buffer, stage: Rect, look: &Look, view: &View, pens: &Pens) {
+    let columns = help::columns(view.keymap);
+    let rows = columns.iter().map(|(_, lines)| lines.len()).max();
+    // Um punhado de linhas, mais o nome da coluna, uma linha vazia e uma de moldura por lado.
+    let height = rows.unwrap_or_default() as u16 + 1 + (MARGIN + 1) * 2;
+    let width = help::COLUMN_WIDTH * columns.len() as u16 + (SIDE + MARGIN) * 2;
+    let panel = stage.centered(width, height);
+    clear(frame, panel, look);
+    border::panel(frame, look, panel, view.position);
+    write(
+        frame,
+        panel.x + SIDE + BORDER_LEAD,
+        panel.y,
+        help::TITLE,
+        pens.active,
+    );
+
+    let mut x = panel.x + SIDE + MARGIN;
+    let top = panel.y + 1 + MARGIN;
+    for (name, lines) in columns {
+        write(frame, x, top, name, pens.active);
+        for (y, line) in (top + 1..).zip(lines) {
+            let keys = format!("{:<1$}", line.keys, help::KEYS_WIDTH);
+            // Tecla larga empurra a descrição, e o que passar da coluna é cortado.
+            let room = usize::from(help::COLUMN_WIDTH).saturating_sub(keys.chars().count());
+            let does: String = line.does.chars().take(room).collect();
+            write(frame, x, y, &keys, pens.text);
+            // Nome de tecla é curto.
+            write(frame, x + keys.chars().count() as u16, y, &does, pens.dim);
+        }
+        x += help::COLUMN_WIDTH;
     }
 }
 
@@ -264,9 +320,16 @@ fn track(frame: &mut Buffer, x: u16, y: u16, look: &Look, spots: &[Spot], pens: 
     }
 }
 
-fn fill(frame: &mut Buffer, cell: Cell) {
-    for y in 0..frame.height() {
-        for x in 0..frame.width() {
+/// Pinta um retângulo com o fundo do tema.
+fn clear(frame: &mut Buffer, rect: Rect, look: &Look) {
+    let background = Rgb::from(look.theme.background);
+    let cell = Cell {
+        ch: ' ',
+        fg: background,
+        bg: background,
+    };
+    for y in rect.y..rect.y + rect.height {
+        for x in rect.x..rect.x + rect.width {
             frame.set(x, y, cell);
         }
     }

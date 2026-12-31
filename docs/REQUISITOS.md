@@ -270,6 +270,7 @@ reimplementar o *modelo*.
 | RF-707 | Códigos de saída estáveis (0 ok, 1 erro de execução, 2 uso inválido, 3 formato não suportado) |
 | RF-708 | Integração opcional MPRIS (Linux) para teclas de mídia; controle remoto por socket unix (`--ipc`) |
 | RF-709 | Logs em `stderr`, nunca poluindo a TUI; `-v/-vv` |
+| RF-710 | **Teclas configuráveis:** a seção `keys` do `config.json` do usuário liga teclas a ações por cima do `keymap.json`, e `null` desliga uma tecla. Atalho inválido é erro na partida, e configuração em que nenhuma tecla sai do programa também: em modo raw `ctrl+c` é uma tecla como as outras. A **ajuda na tela** mostra as teclas em vigor, sobre o palco, sem parar a música nem prender o teclado |
 
 ---
 

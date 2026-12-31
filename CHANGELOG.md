@@ -10,6 +10,11 @@ o projeto segue [versionamento semântico](https://semver.org/lang/pt-BR/).
 - Linha de status na borda de baixo: formato, canais, taxa de amostragem, BPM, speed, order,
   padrão e linha do que está soando. Antes do primeiro som, traços no lugar dos números
   (RF-507, RF-620).
+- Ajuda das teclas com `?`: um painel sobre o palco com as teclas em vigor. A música e as outras
+  teclas continuam funcionando com ele aberto (RF-710).
+- Teclas configuráveis na seção `keys` do `config.json` do usuário, por cima das padrão; `null`
+  desliga uma tecla: `{"keys": {"p": "play_pause", "g": null}}`. Configuração sem nenhuma tecla
+  para sair é recusada (RF-710).
 
 ## [0.3.0] — 2026-12-30
 

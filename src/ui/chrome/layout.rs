@@ -31,8 +31,8 @@ pub const SIDE: u16 = 2;
 /// Altura da moldura em cima, embaixo e entre o palco e os controles.
 const EDGE: u16 = 1;
 
-/// Espaço entre a moldura e o que ela cerca, no painel de controles.
-const MARGIN: u16 = 1;
+/// Espaço entre a moldura e o que ela cerca.
+pub const MARGIN: u16 = 1;
 
 /// Maior largura dos sliders de volume e balanço: além disso o ponto fica longe do rótulo.
 const LEVELS_MAX_WIDTH: u16 = 32;
@@ -47,6 +47,19 @@ pub struct Rect {
     pub y: u16,
     pub width: u16,
     pub height: u16,
+}
+
+impl Rect {
+    /// Um retângulo no meio deste, do tamanho pedido ou até onde couber.
+    pub fn centered(self, width: u16, height: u16) -> Self {
+        let (width, height) = (width.min(self.width), height.min(self.height));
+        Self {
+            x: self.x + (self.width - width) / 2,
+            y: self.y + (self.height - height) / 2,
+            width,
+            height,
+        }
+    }
 }
 
 /// As regiões do player completo. Nenhuma inclui a moldura, fora o título e o status, que
@@ -176,6 +189,14 @@ mod tests {
             super::tests::regions(200, 60).levels.width,
             LEVELS_MAX_WIDTH
         );
+    }
+
+    #[test]
+    fn o_centro_nunca_sai_do_retangulo() {
+        let stage = regions(MIN_WIDTH, MIN_HEIGHT).stage;
+        let panel = stage.centered(20, 6);
+        assert_eq!((panel.x, panel.y), (30, 6));
+        assert_eq!(stage.centered(500, 500), stage);
     }
 
     #[test]

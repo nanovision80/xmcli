@@ -55,6 +55,7 @@ pub fn press(state: Transport, action: Action) -> Step {
         (
             Action::ToggleTime
             | Action::CycleGlyphs
+            | Action::ToggleHelp
             | Action::VolumeUp
             | Action::VolumeDown
             | Action::BalanceLeft

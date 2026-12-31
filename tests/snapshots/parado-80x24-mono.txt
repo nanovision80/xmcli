@@ -23,7 +23,7 @@
 |▒▒     █ █ █ █   █ █ █ █ ░ ░░░░░░ ░░░░░░ ░░░░░░ ███▓▓▓ ░░░░░░  BAL [░░░░O░░░] ░░|
 |▒▒     █ █ █ █ █ █ █ █ █ ▒                                                    ░░|
 |▒░     ▓▓▓ ▓▓▓   ▓▓▓ ▓▓▓ ░ [O░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 04:57 ░░|
-|░▒░▒ MOD 4ch 44.1kHz ▒░ BPM --- SPD -- ORD --/-- ROW -- ░░░░░░░░░░░░░░░░░░░░░░░░|
+|░▒░▒ MOD 4ch 44.1kHz ▒░ BPM --- SPD -- ORD --/-- ROW -- ░░░░░░░░░░░ ? ajuda ░░░░|
 --- cores
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

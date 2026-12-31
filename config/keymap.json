@@ -14,5 +14,6 @@
   "[": "balance_left",
   "]": "balance_right",
   "t": "toggle_time",
-  "g": "cycle_glyphs"
+  "g": "cycle_glyphs",
+  "?": "toggle_help"
 }

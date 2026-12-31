@@ -9,6 +9,7 @@
 // uma letra ou um nome (`space`, `left`, `f1`...), com `ctrl+` ou `alt+` na frente. Letra é
 // sensível a maiúscula: `q` e `Q` são teclas diferentes, como no teclado.
 use std::collections::HashMap;
+use std::fmt;
 
 use serde::Deserialize;
 use thiserror::Error;
@@ -76,6 +77,8 @@ pub enum Action {
     ToggleTime,
     /// Trocar a família de caracteres: símbolos, letras, blocos (RF-519).
     CycleGlyphs,
+    /// Mostrar ou esconder a ajuda das teclas (RF-710).
+    ToggleHelp,
 }
 
 /// Uma tecla, independente de biblioteca de terminal.
@@ -108,7 +111,27 @@ pub struct Key {
     pub alt: bool,
 }
 
-/// Atalho que não dá para entender.
+/// Escreve a tecla como no `keymap.json`: é o nome que a ajuda mostra e o que o usuário copia
+/// para a configuração dele.
+impl fmt::Display for Key {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for (held, modifier) in [(self.ctrl, CTRL), (self.alt, ALT)] {
+            if held {
+                write!(f, "{modifier}{MODIFIER_SEPARATOR}")?;
+            }
+        }
+        let named = NAMED_KEYS.iter().find(|(_, code)| *code == self.code);
+        match (named, self.code) {
+            (Some((name, _)), _) => f.write_str(name),
+            (None, KeyCode::Char(ch)) => write!(f, "{ch}"),
+            (None, KeyCode::F(number)) => write!(f, "{FUNCTION_PREFIX}{number}"),
+            // As que sobram têm nome em NAMED_KEYS.
+            (None, code) => write!(f, "{code:?}"),
+        }
+    }
+}
+
+/// Atalho que não dá para entender, ou conjunto de teclas que não serve.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum KeymapError {
     #[error("tecla \"{0}\" não reconhecida")]
@@ -116,6 +139,9 @@ pub enum KeymapError {
 
     #[error("\"{first}\" e \"{second}\" são a mesma tecla")]
     Duplicate { first: String, second: String },
+
+    #[error("nenhuma tecla está ligada a \"quit\", e não haveria como sair")]
+    NoQuit,
 }
 
 /// Teclas ligadas a ações, resolvidas uma vez na partida.
@@ -127,25 +153,63 @@ pub struct Keymap {
 impl Keymap {
     /// Interpreta o objeto de tecla para ação lido do JSON.
     pub fn from_names(names: HashMap<String, Action>) -> Result<Self, KeymapError> {
-        let mut bindings = HashMap::new();
-        let mut spelled: HashMap<Key, String> = HashMap::new();
-        for (name, action) in names {
-            let key = parse_key(&name)?;
-            if let Some(first) = spelled.insert(key, name.clone()) {
-                return Err(KeymapError::Duplicate {
-                    first,
-                    second: name,
-                });
-            }
-            bindings.insert(key, action);
+        let bindings = parse_names(names)?;
+        Self { bindings }.leavable()
+    }
+
+    /// Com as teclas do usuário por cima destas; ação ausente desliga a tecla (RF-710).
+    ///
+    /// Quem casa uma camada com a outra é a tecla, não o texto: `alt+ctrl+x` troca o que
+    /// estava em `ctrl+alt+x`.
+    pub fn overlaid(mut self, names: HashMap<String, Option<Action>>) -> Result<Self, KeymapError> {
+        for (key, action) in parse_names(names)? {
+            match action {
+                Some(action) => self.bindings.insert(key, action),
+                None => self.bindings.remove(&key),
+            };
         }
-        Ok(Self { bindings })
+        self.leavable()
+    }
+
+    /// Recusa um conjunto em que nenhuma tecla sai: em modo raw nem o `ctrl+c` sairia.
+    fn leavable(self) -> Result<Self, KeymapError> {
+        if self.bindings.values().any(|action| *action == Action::Quit) {
+            Ok(self)
+        } else {
+            Err(KeymapError::NoQuit)
+        }
     }
 
     /// A ação ligada a esta tecla, se houver.
     pub fn action(&self, key: Key) -> Option<Action> {
         self.bindings.get(&key).copied()
     }
+
+    /// Os nomes das teclas ligadas a uma ação, do mais curto ao mais longo.
+    pub fn names(&self, action: Action) -> Vec<String> {
+        let bound = self.bindings.iter().filter(|(_, to)| **to == action);
+        let mut names: Vec<String> = bound.map(|(key, _)| key.to_string()).collect();
+        // A tabela não tem ordem, e a ajuda não pode trocar de texto a cada quadro.
+        names.sort_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)));
+        names
+    }
+}
+
+/// Lê os nomes das teclas, recusando a mesma tecla escrita de dois jeitos.
+fn parse_names<A>(names: HashMap<String, A>) -> Result<HashMap<Key, A>, KeymapError> {
+    let mut parsed = HashMap::new();
+    let mut spelled: HashMap<Key, String> = HashMap::new();
+    for (name, action) in names {
+        let key = parse_key(&name)?;
+        if let Some(first) = spelled.insert(key, name.clone()) {
+            return Err(KeymapError::Duplicate {
+                first,
+                second: name,
+            });
+        }
+        parsed.insert(key, action);
+    }
+    Ok(parsed)
 }
 
 /// Lê uma tecla escrita como no `keymap.json`.

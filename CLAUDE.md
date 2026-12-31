@@ -543,12 +543,17 @@ teste, e o CI está verde** — não quando "funciona na minha máquina".
       seek com a música pausada move a barra na hora, mas o status só muda ao retomar. Order,
       padrão e linha em hexadecimal, dois dígitos fixos. As flags do RF-507 ainda não têm o que
       dizer: loop entra na 10.4, interpolação e filtro na 8.3.*
-- [ ] 5.8 Teclas vindas de `keymap.json` → ações; overlay de ajuda
-      — *adiantado em parte para a 5.1, cujo laço precisa de saída: `config/keymap.json`
-      (validado no build, como o `defaults.json`), o leitor de teclas e a ação `quit` em `q` e
-      `ctrl+c` — em modo raw o `ctrl+c` chega como tecla, não como sinal. As demais ações
-      entram com as funções que as atendem; falta aqui o overlay de ajuda e o keymap do
-      usuário.*
+- [x] 5.8 Teclas vindas de `keymap.json` → ações; overlay de ajuda (RF-710)
+      — *começou na 5.1, cujo laço precisava de saída: `config/keymap.json` validado no build,
+      o leitor de teclas e `quit`; cada ação entrou com a função que a atende. Aqui, as teclas
+      do usuário: a seção `keys` do `config.json` dele, por cima das padrão, com `null` para
+      desligar. Casa pela tecla e não pelo texto, então `alt+ctrl+x` troca `ctrl+alt+x`.
+      Conjunto sem nenhuma tecla para `quit` é recusado, porque em modo raw nem o `ctrl+c`
+      sairia. Não há camada de ambiente nem de CLI para teclas. A ajuda (`?`) é um painel sobre
+      o palco, sob as mesmas luzes da moldura, com as teclas em vigor escritas como no arquivo;
+      não prende o teclado, então dá para experimentar com ela aberta. Um teste exige que toda
+      ação do keymap apareça nela. A dica `? ajuda` fica na borda de baixo enquanto couber
+      depois do status.*
 - [ ] 5.9 Playlist: `.m3u`, shuffle, repeat, painel com faixa atual (RF-508, RF-702)
 - [ ] 5.10 Modo **shade** de uma linha (RF-511)
 - [ ] 5.11 Temas de paleta (RF-517) e `--no-ui` (RF-518)

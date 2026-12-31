@@ -2,11 +2,12 @@
 //!
 //! Cada parte entra com o item do roteiro que a desenha; por enquanto, o layout, a moldura, o
 //! marquee do título, o relógio, os botões do transporte e os sliders de seek, volume e balanço
-//! e a linha de status.
+//! a linha de status e a ajuda.
 
 pub mod border;
 pub mod digits;
 pub mod frame;
+pub mod help;
 pub mod layout;
 pub mod marquee;
 pub mod slider;

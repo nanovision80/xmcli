@@ -80,6 +80,7 @@ fn drawn_in(
     let settings = settings();
     let song = song();
     let title = marquee::text(&song.title, FILE);
+    let keymap = config::keymap(None).expect("as teclas padrão são válidas");
     let mut view = View {
         song: &song,
         title: &title,
@@ -92,6 +93,8 @@ fn drawn_in(
         levels: Levels::centered(settings.audio.volume_percent),
         sample_rate: settings.audio.sample_rate,
         state: Some(STATE),
+        keymap: &keymap,
+        help: false,
     };
     adjust(&mut view);
     let mut buffer = Buffer::new(width, height);
@@ -177,6 +180,14 @@ fn status_sem_estado_mostra_tracos() {
         view.state = None;
     });
     assert_snapshot("parado-80x24-mono", &show(&stopped, ColorDepth::Mono));
+}
+
+#[test]
+fn ajuda_sobre_o_palco() {
+    // No menor terminal o painel ainda cabe inteiro entre a moldura e os controles.
+    let help = drawn_with(80, 24, |view| view.help = true);
+    assert_snapshot("ajuda-80x24-mono", &show(&help, ColorDepth::Mono));
+    assert_snapshot("ajuda-80x24-truecolor", &show(&help, ColorDepth::TrueColor));
 }
 
 #[test]
